@@ -1,0 +1,140 @@
+# Funlink
+
+Funlink lets an application tell other applications on the same machine that it
+is running and which services it offers. A hub can then show a one-click
+**Connect** prompt instead of asking the user to type ports and URLs.
+Funlink only handles discovery; the connection itself uses each app's existing
+protocol, such as Buttplug, TCode over WebSocket or the OpenFunscripter API.
+
+**[Developer guide](https://faplandpartydev.github.io/funlink/)**: step-by-step integration for peers and hubs in every language.
+
+The documentation was generated with AI assistance and has been thoroughly proofread, but errors or omissions may remain.
+
+This repository holds the [specification](SPEC.md), the
+[ofs-ws-extended](OFS-WS-EXTENDED.md) protocol and small libraries that
+implement both roles:
+
+- **Peer:** announce your app. One call; the library repeats the
+  announcement, respects rate limits and says goodbye on exit.
+- **Hub:** find apps. One call; the library runs the local server, validates
+  every announcement, tracks restarts and expiry, and rejects web pages and
+  other users.
+
+| Language | Package | Directory |
+| --- | --- | --- |
+| TypeScript / JavaScript (Node.js 20+, Electron) | [`funlink`](https://www.npmjs.com/package/funlink) on npm | [typescript](typescript) |
+| Rust | [`funlink`](https://crates.io/crates/funlink) on crates.io | [rust](rust) |
+| C# / .NET 8+ | [`Funlink`](https://www.nuget.org/packages/Funlink) on NuGet | [csharp](csharp) |
+| Java 17+ | `io.github.faplandpartydev:funlink` on Maven Central | [java](java) |
+
+None of them has dependencies beyond the standard library, except `serde`,
+`serde_json` and `getrandom` in Rust. All four speak the same wire format and
+were tested against each other.
+
+## Example: an Electron player
+
+A player like FunSync Player drives devices through Buttplug and TCode over
+WebSocket. Running a hub for those protocols takes this much code in the
+Electron main process:
+
+```ts
+import { startHub } from "funlink";
+
+const hub = await startHub({
+  name: "FunSync Player",
+  supports: ["buttplug-ws", "tcode-ws"],
+  onEvent: (event) => {
+    if (event.type === "found" && event.peer.state === "available") {
+      // Ask the user. On "Connect", hand event.peer.usable[0].endpoint to the
+      // existing connection code and call hub.setState(event.peer, "connected").
+    }
+  },
+});
+```
+
+[examples/funsync.ts](examples/funsync.ts) shows the full round trip with the
+renderer. Announcing a service of your own is one call:
+
+```ts
+import { announce } from "funlink";
+
+const funlink = announce({
+  id: "my-player",
+  name: "My Player",
+  services: [{ protocol: "ofs-ws", endpoint: "ws://127.0.0.1:8080/ofs" }],
+});
+```
+
+Each language directory has a README with the same two examples.
+
+## Protocols
+
+Protocol names are typed in every language, so a misspelled name does not
+compile. A protocol of your own needs an explicit call, `customProtocol`,
+`Protocol::custom`, `Protocol.Custom` or `Protocol.custom`, which names it
+`x-<vendor>-<name>`. Peers refuse to announce any other unregistered name.
+Hubs still accept unknown names from other apps, as the specification requires.
+
+## Sending scripts to a device player
+
+The libraries include an **OFS server**: one call serves the OpenFunscripter WebSocket API with [ofs-ws-extended](OFS-WS-EXTENDED.md) and announces it, so a device player such as RustyFunPlayer can follow your app:
+
+```ts
+import { serveOfs } from "funlink";
+
+const ofs = await serveOfs({ id: "my-game", name: "My Game" });
+ofs.setMedia("/videos/round.mp4");
+ofs.setScript("round.funscript", script);
+ofs.setPlaying(true);
+ofs.setTime(12.3);
+```
+
+Its port is derived from the `id` (`my-game` always gets 21976), and it announces over Funlink unless `announce: false`. See the [guide](https://faplandpartydev.github.io/funlink/guides/device-player.html).
+
+Funlink itself only finds apps. To have a device player such as RustyFunPlayer play
+your scripts, serve the OpenFunscripter WebSocket API and announce it as
+`ofs-ws`. [ofs-ws-extended](OFS-WS-EXTENDED.md) describes that API in short
+and an extension on the same socket: the player reports its devices and
+their state, and your app can adjust their travel ranges. Announce
+`ofs-ws-extended` beside `ofs-ws` when you implement it.
+
+## Testing
+
+| Directory | Command |
+| --- | --- |
+| typescript | `npm ci && npm test` |
+| rust | `cargo test` |
+| csharp | `dotnet test` |
+| java | `mvn verify` |
+
+Set `FUNLINK_PORT` to keep tests and experiments away from a hub that already
+runs on ports 37420 to 37429.
+
+## Publishing
+
+Pushing a tag such as `v0.1.0` runs [publish.yml](.github/workflows/publish.yml),
+which tests and publishes every package. Bump the version in
+`typescript/package.json`, `rust/Cargo.toml`, `csharp/src/Funlink/Funlink.csproj`
+and `java/pom.xml` first. The workflow needs these repository secrets:
+
+| Registry | Secrets |
+| --- | --- |
+| npm | `NPM_TOKEN` |
+| crates.io | `CARGO_REGISTRY_TOKEN` |
+| NuGet | `NUGET_API_KEY` |
+| Maven Central | `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE` |
+
+Maven Central only accepts the `io.github.faplandpartydev` group after the
+namespace is verified for the GitHub account.
+
+To publish by hand: `npm publish` in `typescript`, `cargo publish` in `rust`,
+`dotnet pack src/Funlink -c Release` followed by `dotnet nuget push` in
+`csharp`, and `mvn -P release deploy` in `java`.
+
+## License
+
+The libraries are free software under the
+[GNU Lesser General Public License, version 3 or later](COPYING.LESSER)
+(`LGPL-3.0-or-later`), which builds on the [GNU GPL version 3](COPYING).
+Applications of any license may use them; changes to the libraries themselves
+stay under the LGPL.

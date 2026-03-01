@@ -1,0 +1,226 @@
+# Announce your app
+
+Your app is a **peer** when it offers a service other apps can connect to. Announcing takes one call; the library repeats it every 5 seconds and says goodbye when you stop it.
+
+## 1. Install
+
+<div class="tabs" data-group="lang">
+<div class="tab" data-tab="ts" data-label="TypeScript">
+
+```sh
+npm install funlink
+```
+
+</div>
+<div class="tab" data-tab="rust" data-label="Rust">
+
+```sh
+cargo add funlink
+```
+
+</div>
+<div class="tab" data-tab="cs" data-label="C#">
+
+```sh
+dotnet add package Funlink
+```
+
+</div>
+<div class="tab" data-tab="java" data-label="Java">
+
+```kotlin
+// Gradle
+implementation("io.github.faplandpartydev:funlink:0.1.0")
+```
+
+```xml
+<!-- Maven -->
+<dependency>
+  <groupId>io.github.faplandpartydev</groupId>
+  <artifactId>funlink</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+</div>
+</div>
+
+## 2. Announce
+
+<div class="tabs" data-group="lang">
+<div class="tab" data-tab="ts" data-label="TypeScript">
+
+```ts
+import { announce } from "funlink";
+
+const funlink = announce({
+  id: "my-player",                 // fixed name of your app
+  name: "My Player",
+  version: "1.0.0",
+  services: [{ protocol: "ofs-ws", endpoint: "ws://127.0.0.1:8080/ofs" }],
+});
+
+// On exit:
+await funlink.close();
+```
+
+</div>
+<div class="tab" data-tab="rust" data-label="Rust">
+
+```rust
+use funlink::{Announcement, Protocol};
+
+let peer = funlink::announce(
+    Announcement::new("my-player", "My Player")
+        .version("1.0.0")
+        .service(Protocol::OfsWs, "ws://127.0.0.1:8080/ofs"),
+)?;
+// Dropping `peer` says goodbye to every hub.
+```
+
+</div>
+<div class="tab" data-tab="cs" data-label="C#">
+
+```csharp
+using Funlink;
+
+await using var peer = FunlinkPeer.Announce(
+    new Announcement("my-player", "My Player",
+        [new Service(Protocol.OfsWs, "ws://127.0.0.1:8080/ofs")]) { Version = "1.0.0" });
+// Disposing `peer` says goodbye to every hub.
+```
+
+</div>
+<div class="tab" data-tab="java" data-label="Java">
+
+```java
+import io.github.faplandpartydev.funlink.*;
+
+var announcement = Announcement.of("my-player", "My Player",
+        Service.of(Protocol.OFS_WS, "ws://127.0.0.1:8080/ofs"))
+    .withVersion("1.0.0");
+
+try (var funlink = Funlink.announce(announcement)) {
+    // Run your app. close() says goodbye to every hub.
+}
+```
+
+</div>
+</div>
+
+That is all. A running RustyFunPlayer now shows a **My Player** card: *1.0.0 is running. Connect to follow its playback?*
+
+An invalid announcement fails at once (`FunlinkError`, `funlink::Error`, `FunlinkException`), so mistakes show up in development, not on users' machines.
+
+## 3. Pick good values
+
+| Field | Rule | Tip |
+| --- | --- | --- |
+| `id` | Stable; 1–64 of `A-Z a-z 0-9 . _ -` | Use a fixed name for your app, such as `my-game` or `org.example.player`. Hubs remember "always connect" and "never ask" by `id`, and the [OFS server](guides/device-player.md#port) derives its port from it. |
+| `name` | 1–64 characters | Shown on the card. Use your product name. |
+| `version` | Up to 32 characters, optional | Shown next to the name. |
+| `icon` | `data:image/png;base64,…`, square, ≤ 512 px, ≤ 64 KiB, optional | Shown on the card. 128 px is plenty. |
+| `services` | 1–8 services | Which [protocol](protocols.md) and loopback endpoint (`127.0.0.1` or `[::1]`). |
+| `ext` | Optional object with reverse-domain keys | App-specific data, such as [EDI game paths](guides/edi.md). |
+
+The library adds the random per-launch `session` itself.
+
+## 4. Keep it current
+
+When a service starts, stops or moves to another port, replace the whole announcement; it is sent at once.
+
+<div class="tabs" data-group="lang">
+<div class="tab" data-tab="ts" data-label="TypeScript">
+
+```ts
+funlink.update({ id: "my-player", name: "My Player",
+  services: [{ protocol: "ofs-ws", endpoint: "ws://127.0.0.1:8081/ofs" }] });
+```
+
+</div>
+<div class="tab" data-tab="rust" data-label="Rust">
+
+```rust
+peer.update(Announcement::new("my-player", "My Player")
+    .service(Protocol::OfsWs, "ws://127.0.0.1:8081/ofs"))?;
+```
+
+</div>
+<div class="tab" data-tab="cs" data-label="C#">
+
+```csharp
+peer.Update(new Announcement("my-player", "My Player",
+    [new Service(Protocol.OfsWs, "ws://127.0.0.1:8081/ofs")]));
+```
+
+</div>
+<div class="tab" data-tab="java" data-label="Java">
+
+```java
+funlink.update(Announcement.of("my-player", "My Player",
+    Service.of(Protocol.OFS_WS, "ws://127.0.0.1:8081/ofs")));
+```
+
+</div>
+</div>
+
+Stop announcing (close or dispose) when you no longer offer any service. Hubs forget an app 15 seconds after its last announcement anyway, so a crash cleans itself up.
+
+## 5. Optional: show "Connected to …"
+
+Each hub answers with its name and whether it is connected to you. Use it to show status in your own UI.
+
+<div class="tabs" data-group="lang">
+<div class="tab" data-tab="ts" data-label="TypeScript">
+
+```ts
+const funlink = announce(announcement, {
+  onHubs: (hubs) => {
+    const connected = hubs.find((h) => h.state === "connected");
+    statusLabel.text = connected ? `Connected to ${connected.hub.name}` : "";
+  },
+});
+```
+
+</div>
+<div class="tab" data-tab="rust" data-label="Rust">
+
+```rust
+let peer = funlink::Announcer::builder(announcement)
+    .on_hubs(|hubs| {
+        for h in hubs {
+            println!("{}: {}", h.hub.name, h.state);
+        }
+    })
+    .start()?;
+```
+
+</div>
+<div class="tab" data-tab="cs" data-label="C#">
+
+```csharp
+await using var peer = FunlinkPeer.Announce(announcement,
+    onHubs: hubs => Console.WriteLine(string.Join(", ", hubs.Select(h => $"{h.Hub.Name}: {h.State}"))));
+```
+
+</div>
+<div class="tab" data-tab="java" data-label="Java">
+
+```java
+try (var funlink = Funlink.announce(announcement,
+        hubs -> hubs.forEach(h -> System.out.println(h.hub().name() + ": " + h.state())))) {
+    // ...
+}
+```
+
+</div>
+</div>
+
+| State | Meaning |
+| --- | --- |
+| `available` | The hub may offer you to its user. |
+| `connected` | The hub is connected to one of your services. |
+| `dismissed` | The user said "Not now"; you won't be offered again until your app restarts. |
+| `unsupported` | The hub cannot use any of your services. |
+
+Next: [choose the right protocol](protocols.md), then [test it](testing.md).

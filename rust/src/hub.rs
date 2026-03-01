@@ -1,0 +1,621 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+use std::io;
+use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::mpsc::{channel, Sender};
+use std::sync::{Arc, Condvar, Mutex, PoisonError};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
+
+use serde_json::{Map, Value};
+
+use crate::http::{self, Head};
+use crate::protocol::{self, Announcement, HubInfo, PeerState, Protocol, Service};
+use crate::{lock, Error, ErrorCode};
+
+const EXPIRY: Duration = Duration::from_secs(15);
+const MIN_GAP: Duration = Duration::from_millis(200);
+const MAX_PEERS: usize = 64;
+const MAX_BODY: usize = 96 * 1024;
+const ANNOUNCE: &str = "/funlink/v1/announce";
+const BYE: &str = "/funlink/v1/bye";
+
+/// An app that announced itself to a hub. A snapshot; [`HubEvent::Updated`] brings new ones.
+#[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
+pub struct Peer {
+    /// Stable ID of the peer's installation.
+    pub id: String,
+    /// Random for each launch of the peer.
+    pub session: String,
+    /// Display name.
+    pub name: String,
+    /// Display version.
+    pub version: Option<String>,
+    /// `data:image/png;base64,...` icon.
+    pub icon: Option<String>,
+    /// Every announced service, in announced order.
+    pub services: Vec<Service>,
+    /// Application data under reverse domain keys.
+    pub ext: Map<String, Value>,
+    /// The browser origin that sent the announce, when browsers are allowed.
+    pub origin: Option<String>,
+    /// What this hub thinks of the peer.
+    pub state: PeerState,
+    /// The announced services this hub supports, in announced order.
+    pub usable: Vec<Service>,
+}
+
+/// Why a peer left.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum LostReason {
+    /// The peer said bye.
+    Bye,
+    /// No announce arrived for 15 seconds.
+    Expired,
+    /// The peer announced a new session. A [`HubEvent::Found`] follows.
+    Restarted,
+}
+
+/// A peer that appeared, changed or left.
+#[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
+pub enum HubEvent {
+    /// A new peer, or a restarted one.
+    Found(Peer),
+    /// A known peer changed its record or state.
+    Updated(Peer),
+    /// A peer left.
+    Lost {
+        /// The last snapshot of the peer.
+        peer: Peer,
+        /// Why it left.
+        reason: LostReason,
+    },
+}
+
+impl HubEvent {
+    /// The peer the event is about.
+    pub fn peer(&self) -> &Peer {
+        match self {
+            Self::Found(peer) | Self::Updated(peer) | Self::Lost { peer, .. } => peer,
+        }
+    }
+}
+
+/// Options for a [`Hub`], from [`Hub::builder`].
+#[must_use]
+pub struct HubBuilder {
+    info: HubInfo,
+    supports: Vec<Protocol>,
+    allow_browsers: bool,
+    port: Option<u16>,
+}
+
+impl HubBuilder {
+    /// Sets the display version.
+    pub fn version(mut self, version: impl Into<String>) -> Self {
+        self.info.version = Some(version.into());
+        self
+    }
+
+    /// Sets a stable hub ID. Defaults to a random ID per start.
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.info.id = id.into();
+        self
+    }
+
+    /// Adds protocols this hub can connect to. Peers offering none of them are `unsupported`.
+    pub fn supports(mut self, protocols: impl IntoIterator<Item = Protocol>) -> Self {
+        for protocol in protocols {
+            if !self.supports.contains(&protocol) {
+                self.supports.push(protocol);
+            }
+        }
+        self
+    }
+
+    /// Accepts announces from web pages and answers their CORS preflights. Off by default.
+    pub fn allow_browsers(mut self, allow: bool) -> Self {
+        self.allow_browsers = allow;
+        self
+    }
+
+    #[doc(hidden)]
+    pub fn port(mut self, port: u16) -> Self {
+        self.port = Some(port);
+        self
+    }
+
+    /// Binds the first free Funlink port and starts serving.
+    ///
+    /// `on_event` runs on a dedicated thread, one event at a time, in order.
+    pub fn start(
+        mut self,
+        mut on_event: impl FnMut(HubEvent) + Send + 'static,
+    ) -> Result<Hub, Error> {
+        if self.info.id.is_empty() {
+            self.info.id = protocol::new_uuid()?;
+        }
+        let (listener, port) = listen(&protocol::ports(self.port))?;
+        let (events, received) = channel::<HubEvent>();
+        thread::Builder::new()
+            .name("funlink-events".into())
+            .spawn(move || {
+                for event in received {
+                    let _ = catch_unwind(AssertUnwindSafe(|| on_event(event)));
+                }
+            })?;
+        let inner = Arc::new(Inner {
+            info: self.info,
+            supported: self.supports,
+            allow_browsers: self.allow_browsers,
+            port,
+            uid: own_uid(),
+            state: Mutex::new(State {
+                entries: Vec::new(),
+                events,
+                closed: false,
+            }),
+            stop: Mutex::new(false),
+            stopped: Condvar::new(),
+        });
+        let accept = {
+            let inner = inner.clone();
+            thread::Builder::new()
+                .name("funlink-hub".into())
+                .spawn(move || accept(&inner, listener))?
+        };
+        let sweep = {
+            let inner = inner.clone();
+            thread::Builder::new()
+                .name("funlink-sweep".into())
+                .spawn(move || sweep(&inner))?
+        };
+        Ok(Hub {
+            inner,
+            threads: vec![accept, sweep],
+        })
+    }
+}
+
+struct Entry {
+    key: String,
+    peer: Peer,
+    seen: Instant,
+}
+
+struct State {
+    entries: Vec<Entry>,
+    events: Sender<HubEvent>,
+    closed: bool,
+}
+
+impl State {
+    fn emit(&self, event: HubEvent) {
+        if !self.closed {
+            let _ = self.events.send(event);
+        }
+    }
+
+    fn position(&self, key: &str) -> Option<usize> {
+        self.entries.iter().position(|entry| entry.key == key)
+    }
+}
+
+struct Inner {
+    info: HubInfo,
+    supported: Vec<Protocol>,
+    allow_browsers: bool,
+    port: u16,
+    uid: Option<u32>,
+    state: Mutex<State>,
+    stop: Mutex<bool>,
+    stopped: Condvar,
+}
+
+/// A running hub. Dropping it, or calling [`Hub::close`], stops it.
+///
+/// ```no_run
+/// use funlink::{Hub, HubEvent, PeerState, Protocol};
+/// let hub = Hub::builder("My Player")
+///     .supports([Protocol::ButtplugWs])
+///     .start(|event| match event {
+///         HubEvent::Found(peer) => println!("offer to connect to {}", peer.name),
+///         HubEvent::Lost { peer, reason } => println!("{} left: {reason:?}", peer.name),
+///         _ => {}
+///     })?;
+/// println!("listening on {}", hub.port());
+/// # Ok::<(), funlink::Error>(())
+/// ```
+pub struct Hub {
+    inner: Arc<Inner>,
+    threads: Vec<JoinHandle<()>>,
+}
+
+impl Hub {
+    /// Starts configuring a hub with a display name.
+    pub fn builder(name: impl Into<String>) -> HubBuilder {
+        HubBuilder {
+            info: HubInfo {
+                id: String::new(),
+                name: name.into(),
+                version: None,
+            },
+            supports: Vec::new(),
+            allow_browsers: false,
+            port: None,
+        }
+    }
+
+    /// Who this hub is, as sent to peers.
+    pub fn info(&self) -> &HubInfo {
+        &self.inner.info
+    }
+
+    /// The bound port.
+    pub fn port(&self) -> u16 {
+        self.inner.port
+    }
+
+    /// The protocols this hub supports.
+    pub fn supported(&self) -> &[Protocol] {
+        &self.inner.supported
+    }
+
+    /// The known peers, oldest first.
+    pub fn peers(&self) -> Vec<Peer> {
+        let state = lock(&self.inner.state);
+        state
+            .entries
+            .iter()
+            .map(|entry| entry.peer.clone())
+            .collect()
+    }
+
+    /// Records what the user did with a peer. `Dismissed` lasts until the peer restarts.
+    ///
+    /// Returns the new snapshot, or `None` when the peer is gone. A peer without usable
+    /// services stays `Unsupported`.
+    pub fn set_state(&self, peer: &Peer, state: PeerState) -> Option<Peer> {
+        let mut hub = lock(&self.inner.state);
+        let index = hub.position(&key(peer.origin.as_deref(), &peer.id))?;
+        let entry = &mut hub.entries[index];
+        if entry.peer.session != peer.session {
+            return None;
+        }
+        let next = self.inner.with_state(entry.peer.clone(), state);
+        if next.state != entry.peer.state {
+            entry.peer = next.clone();
+            hub.emit(HubEvent::Updated(next.clone()));
+        }
+        Some(next)
+    }
+
+    /// Stops the hub. Same as dropping.
+    pub fn close(self) {}
+}
+
+impl Drop for Hub {
+    fn drop(&mut self) {
+        lock(&self.inner.state).closed = true;
+        *lock(&self.inner.stop) = true;
+        self.inner.stopped.notify_all();
+        // Wake the accept loop.
+        let address = SocketAddr::from((Ipv4Addr::LOCALHOST, self.inner.port));
+        let _ = TcpStream::connect_timeout(&address, Duration::from_millis(200));
+        for thread in self.threads.drain(..) {
+            let _ = thread.join();
+        }
+    }
+}
+
+fn key(origin: Option<&str>, id: &str) -> String {
+    format!("{}\n{id}", origin.unwrap_or_default())
+}
+
+fn listen(ports: &[u16]) -> Result<(TcpListener, u16), Error> {
+    for &port in ports {
+        match TcpListener::bind((Ipv4Addr::LOCALHOST, port)) {
+            Ok(listener) => return Ok((listener, port)),
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    io::ErrorKind::AddrInUse | io::ErrorKind::PermissionDenied
+                ) => {}
+            Err(error) => return Err(error.into()),
+        }
+    }
+    Err(Error::new(ErrorCode::NoPort, "every Funlink port is taken"))
+}
+
+fn accept(inner: &Arc<Inner>, listener: TcpListener) {
+    for stream in listener.incoming() {
+        if *lock(&inner.stop) {
+            return;
+        }
+        if let Ok(stream) = stream {
+            let inner = inner.clone();
+            let _ = thread::Builder::new()
+                .name("funlink-request".into())
+                .spawn(move || serve(&inner, stream));
+        }
+    }
+}
+
+fn sweep(inner: &Inner) {
+    let mut stop = lock(&inner.stop);
+    loop {
+        stop = inner
+            .stopped
+            .wait_timeout(stop, Duration::from_secs(1))
+            .unwrap_or_else(PoisonError::into_inner)
+            .0;
+        if *stop {
+            return;
+        }
+        let mut state = lock(&inner.state);
+        let (expired, kept) = std::mem::take(&mut state.entries)
+            .into_iter()
+            .partition(|entry| entry.seen.elapsed() > EXPIRY);
+        state.entries = kept;
+        for entry in expired {
+            state.emit(HubEvent::Lost {
+                peer: entry.peer,
+                reason: LostReason::Expired,
+            });
+        }
+    }
+}
+
+fn serve(inner: &Inner, mut stream: TcpStream) {
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
+    let Some(head) = http::read_head(&mut stream) else {
+        return;
+    };
+    let mut headers = Vec::new();
+    match inner.handle(&head, &mut stream, &mut headers) {
+        Ok(Some(body)) => {
+            headers.push(("Content-Type", "application/json".into()));
+            http::respond(&mut stream, (200, "OK"), &headers, body.as_bytes());
+        }
+        Ok(None) => http::respond(&mut stream, (204, "No Content"), &headers, b""),
+        Err(Error::Funlink { code, message }) => {
+            headers.push(("Content-Type", "application/json".into()));
+            let body = serde_json::json!({ "code": code.as_str(), "message": message });
+            http::respond(
+                &mut stream,
+                code.status(),
+                &headers,
+                body.to_string().as_bytes(),
+            );
+        }
+        Err(_) => {}
+    }
+}
+
+impl Inner {
+    /// Answers one request: `Some(json)` for 200, `None` for 204.
+    fn handle(
+        &self,
+        head: &Head,
+        stream: &mut TcpStream,
+        headers: &mut Vec<(&'static str, String)>,
+    ) -> Result<Option<String>, Error> {
+        let port = self.port;
+        let host = head.header("host").unwrap_or_default();
+        if host != format!("127.0.0.1:{port}")
+            && host != format!("localhost:{port}")
+            && host != format!("[::1]:{port}")
+        {
+            return Err(Error::new(
+                ErrorCode::Forbidden,
+                "the Host header was rejected",
+            ));
+        }
+        let origin = head.header("origin").map(str::to_owned);
+        if let Some(origin) = &origin {
+            if !self.allow_browsers {
+                return Err(Error::new(
+                    ErrorCode::Forbidden,
+                    "the Origin header was rejected",
+                ));
+            }
+            headers.push(("Access-Control-Allow-Origin", origin.clone()));
+            headers.push(("Vary", "Origin".into()));
+        }
+        if !same_user(stream, self.uid) {
+            return Err(Error::new(
+                ErrorCode::Forbidden,
+                "the request came from another user",
+            ));
+        }
+        let known = head.path == ANNOUNCE || head.path == BYE;
+        if head.method == "OPTIONS" && origin.is_some() && known {
+            headers.push(("Access-Control-Allow-Methods", "POST".into()));
+            headers.push(("Access-Control-Allow-Headers", "Content-Type".into()));
+            return Ok(None);
+        }
+        if head.method != "POST" || !known {
+            return Err(Error::new(ErrorCode::NotFound, "unknown path"));
+        }
+        let body = read_json(head, stream)?;
+
+        if head.path == BYE {
+            let id = body.get("id").and_then(Value::as_str).unwrap_or_default();
+            let session = body.get("session").and_then(Value::as_str);
+            let mut state = lock(&self.state);
+            if let Some(index) = state.position(&key(origin.as_deref(), id)) {
+                if Some(state.entries[index].peer.session.as_str()) == session {
+                    let entry = state.entries.remove(index);
+                    state.emit(HubEvent::Lost {
+                        peer: entry.peer,
+                        reason: LostReason::Bye,
+                    });
+                }
+            }
+            return Ok(None);
+        }
+
+        let (session, announcement) = protocol::parse_record(&body, true)?;
+        let key = key(origin.as_deref(), &announcement.id);
+        let now = Instant::now();
+        let mut state = lock(&self.state);
+        let index = state.position(&key);
+        if let Some(index) = index {
+            if now.duration_since(state.entries[index].seen) < MIN_GAP {
+                return Err(Error::new(
+                    ErrorCode::RateLimited,
+                    "announces are too frequent",
+                ));
+            }
+        } else if state.entries.len() >= MAX_PEERS {
+            return Err(Error::new(ErrorCode::RateLimited, "too many peers"));
+        }
+
+        let peer = match index {
+            Some(index) if state.entries[index].peer.session == session => {
+                let entry = &mut state.entries[index];
+                let peer = self.snapshot(announcement, session, origin, entry.peer.state);
+                entry.seen = now;
+                if peer != entry.peer {
+                    entry.peer = peer.clone();
+                    state.emit(HubEvent::Updated(peer.clone()));
+                }
+                peer
+            }
+            _ => {
+                let peer = self.snapshot(announcement, session, origin, PeerState::Available);
+                let entry = Entry {
+                    key,
+                    peer: peer.clone(),
+                    seen: now,
+                };
+                if let Some(index) = index {
+                    let old = std::mem::replace(&mut state.entries[index], entry);
+                    state.emit(HubEvent::Lost {
+                        peer: old.peer,
+                        reason: LostReason::Restarted,
+                    });
+                } else {
+                    state.entries.push(entry);
+                }
+                state.emit(HubEvent::Found(peer.clone()));
+                peer
+            }
+        };
+        let reply = serde_json::json!({
+            "hub": self.info,
+            "supported": self.supported,
+            "state": peer.state,
+        });
+        Ok(Some(reply.to_string()))
+    }
+
+    fn snapshot(
+        &self,
+        announcement: Announcement,
+        session: String,
+        origin: Option<String>,
+        state: PeerState,
+    ) -> Peer {
+        let peer = Peer {
+            id: announcement.id,
+            session,
+            name: announcement.name,
+            version: announcement.version,
+            icon: announcement.icon,
+            services: announcement.services,
+            ext: announcement.ext,
+            origin,
+            state,
+            usable: Vec::new(),
+        };
+        self.with_state(peer, state)
+    }
+
+    fn with_state(&self, mut peer: Peer, state: PeerState) -> Peer {
+        peer.usable = peer
+            .services
+            .iter()
+            .filter(|service| self.supported.contains(&service.protocol))
+            .cloned()
+            .collect();
+        peer.state = match state {
+            _ if peer.usable.is_empty() => PeerState::Unsupported,
+            PeerState::Unsupported => PeerState::Available,
+            state => state,
+        };
+        peer
+    }
+}
+
+fn read_json(head: &Head, stream: &mut TcpStream) -> Result<Value, Error> {
+    let too_large = || Error::new(ErrorCode::TooLarge, "the body exceeds 96 KiB");
+    let length = match head.header("content-length") {
+        Some(length) => length.parse::<usize>().map_err(|_| {
+            Error::new(
+                ErrorCode::InvalidAnnounce,
+                "the Content-Length header is invalid",
+            )
+        })?,
+        None if head.header("transfer-encoding").is_some() => {
+            return Err(Error::new(
+                ErrorCode::InvalidAnnounce,
+                "the body needs a Content-Length",
+            ))
+        }
+        None => 0,
+    };
+    if length > MAX_BODY {
+        return Err(too_large());
+    }
+    let body = http::read_body(stream, head, length)?;
+    serde_json::from_slice(&body)
+        .map_err(|_| Error::new(ErrorCode::InvalidAnnounce, "the body is not JSON"))
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) fn own_uid() -> Option<u32> {
+    let status = std::fs::read_to_string("/proc/self/status").ok()?;
+    let line = status.lines().find_map(|line| line.strip_prefix("Uid:"))?;
+    line.split_whitespace().next()?.parse().ok()
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn own_uid() -> Option<u32> {
+    None
+}
+
+/// On Linux, whether the connecting process runs as this user. Elsewhere always true.
+pub(crate) fn same_user(stream: &TcpStream, uid: Option<u32>) -> bool {
+    let (Some(uid), Ok(local), Ok(remote)) = (uid, stream.local_addr(), stream.peer_addr()) else {
+        return true;
+    };
+    let Ok(table) = std::fs::read_to_string("/proc/net/tcp") else {
+        // Without /proc the owner is unknown.
+        return true;
+    };
+    let local = format!(":{:04X}", local.port());
+    let remote = format!(":{:04X}", remote.port());
+    for line in table.lines().skip(1) {
+        let fields: Vec<&str> = line.split_whitespace().collect();
+        if fields.len() > 7 && fields[1].ends_with(&remote) && fields[2].ends_with(&local) {
+            return fields[7].parse() == Ok(uid);
+        }
+    }
+    true
+}
+
+impl std::fmt::Debug for Hub {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Hub")
+            .field("info", &self.inner.info)
+            .field("port", &self.inner.port)
+            .field("supported", &self.inner.supported)
+            .finish_non_exhaustive()
+    }
+}

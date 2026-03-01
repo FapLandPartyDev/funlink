@@ -1,0 +1,22 @@
+[book]
+title = "Funlink"
+description = "Funlink: local app discovery for device players, games and script apps. Specification and libraries for TypeScript, Rust, .NET and Java."
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+site-url = "/funlink/"
+default-theme = "navy"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/FapLandPartyDev/funlink"
+edit-url-template = "https://github.com/FapLandPartyDev/funlink/edit/main/website/{path}"
+additional-css = ["theme/custom.css"]
+additional-js = ["theme/tabs.js"]
+no-section-label = true
+
+[output.html.search]
+limit-results = 20
