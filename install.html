@@ -12,8 +12,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
-        <link rel="icon" href="favicon-de23e50b.svg">
-        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="icon" href="favicon-d0b80549.svg">
+        <link rel="shortcut icon" href="favicon-d54a05cb.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
         <link rel="stylesheet" href="css/general-e96d0476.css">
         <link rel="stylesheet" href="css/chrome-d279d366.css">
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/custom-f3a16b33.css">
+        <link rel="stylesheet" href="theme/custom-5a2814af.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-e78eed9d.js";
+            window.path_to_searchindex_js = "searchindex-216aa350.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-18bc0f3f.js"></script>
+        <script src="toc-4dfcd43b.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -183,28 +183,28 @@
                     <main>
                         <h1 id="install"><a class="header" href="#install">Install</a></h1>
 <p>The libraries are not on npm, crates.io, NuGet or Maven Central. Install them from a <a href="https://github.com/FapLandPartyDev/funlink/releases">GitHub release</a> or straight from the repository. Every release lists the files with their SHA-256 checksums in <code>SHA256SUMS</code>.</p>
-<p>Replace <code>0.1.1</code> with the <a href="https://github.com/FapLandPartyDev/funlink/releases/latest">latest release</a>.</p>
+<p>Replace <code>0.1.0</code> with the <a href="https://github.com/FapLandPartyDev/funlink/releases/latest">latest release</a>.</p>
 <div class="tabs" data-group="lang">
 <div class="tab" data-tab="ts" data-label="TypeScript">
 <p>npm installs the release tarball from its URL and records the URL in <code>package.json</code> and the lock file:</p>
-<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
+<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz
 </code></pre>
-<p>To build without network access, download <code>funlink-0.1.1.tgz</code> into your project and run <code>npm install ./funlink-0.1.1.tgz</code>.</p>
+<p>To build without network access, download <code>funlink-0.1.0.tgz</code> into your project and run <code>npm install ./funlink-0.1.0.tgz</code>.</p>
 </div>
 
 <div class="tab" data-tab="rust" data-label="Rust">
 <p>Cargo finds the crate in the <code>rust</code> directory of the repository:</p>
-<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
+<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.0
 </code></pre>
 <p>or in <code>Cargo.toml</code>:</p>
 <pre><code class="language-toml">[dependencies]
-funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.1" }
+funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.0" }
 </code></pre>
 <p><code>Cargo.lock</code> pins the exact commit.</p>
 </div>
 
 <div class="tab" data-tab="cs" data-label="C#">
-<p>Download <code>Funlink.0.1.1.nupkg</code> from the release into a <code>packages</code> directory next to your solution, then add a <code>nuget.config</code> beside it so every restore finds the package:</p>
+<p>Download <code>Funlink.0.1.0.nupkg</code> from the release into a <code>packages</code> directory next to your solution, then add a <code>nuget.config</code> beside it so every restore finds the package:</p>
 <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
 &lt;configuration&gt;
   &lt;packageSources&gt;
@@ -212,29 +212,42 @@ funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.1" }
   &lt;/packageSources&gt;
 &lt;/configuration&gt;
 </code></pre>
-<pre><code class="language-sh">dotnet add package Funlink --version 0.1.1
+<pre><code class="language-sh">dotnet add package Funlink --version 0.1.0
 </code></pre>
 <p>nuget.org stays available for your other packages.</p>
 </div>
 
 <div class="tab" data-tab="java" data-label="Java">
 <p><strong>Maven:</strong> download the jars and the pom from the release and install them into your local repository:</p>
-<pre><code class="language-sh">mvn install:install-file -Dfile=funlink-0.1.1.jar -DpomFile=funlink-0.1.1.pom \
-  -Dsources=funlink-0.1.1-sources.jar -Djavadoc=funlink-0.1.1-javadoc.jar
+<pre><code class="language-sh">mvn install:install-file -Dfile=funlink-0.1.0.jar -DpomFile=funlink-0.1.0.pom \
+  -Dsources=funlink-0.1.0-sources.jar -Djavadoc=funlink-0.1.0-javadoc.jar
 </code></pre>
 <p>then depend on it as usual:</p>
 <pre><code class="language-xml">&lt;dependency&gt;
   &lt;groupId&gt;io.github.faplandpartydev&lt;/groupId&gt;
   &lt;artifactId&gt;funlink&lt;/artifactId&gt;
-  &lt;version&gt;0.1.1&lt;/version&gt;
+  &lt;version&gt;0.1.0&lt;/version&gt;
 &lt;/dependency&gt;
 </code></pre>
-<p><strong>Gradle:</strong> put <code>funlink-0.1.1.jar</code> in <code>libs/</code>:</p>
+<p><strong>Gradle:</strong> put <code>funlink-0.1.0.jar</code> in <code>libs/</code>:</p>
 <pre><code class="language-kotlin">dependencies {
-    implementation(files("libs/funlink-0.1.1.jar"))
+    implementation(files("libs/funlink-0.1.0.jar"))
 }
 </code></pre>
 <p>The library has no dependencies, so the jar is all you need. On a build server, keep the jar in your repository or in your own Maven repository.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>Download <code>funlink-godot-0.1.0.zip</code> from the release and unpack it into your project folder:</p>
+<pre><code class="language-sh">unzip funlink-godot-0.1.0.zip -d my-game/
+</code></pre>
+<p>It holds <code>addons/funlink/</code>, which must end up next to <code>project.godot</code>. The add-on is plain GDScript for Godot 4.2 or later, so it works in every export without building anything. It registers the <strong>FunlinkPeer</strong> node; enabling it under <strong>Project Settings &gt; Plugins</strong> is optional.</p>
+<p>Export notes:</p>
+<ul>
+<li>Android needs the <strong>INTERNET</strong> permission in the export preset.</li>
+<li>Web exports cannot open sockets, so the add-on does nothing there.</li>
+</ul>
+<p>Godot .NET projects can use the C# library instead, which also finds hubs.</p>
 </div>
 
 </div>

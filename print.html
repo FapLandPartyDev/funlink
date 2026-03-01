@@ -13,8 +13,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
-        <link rel="icon" href="favicon-de23e50b.svg">
-        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="icon" href="favicon-d0b80549.svg">
+        <link rel="shortcut icon" href="favicon-d54a05cb.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
         <link rel="stylesheet" href="css/general-e96d0476.css">
         <link rel="stylesheet" href="css/chrome-d279d366.css">
@@ -29,7 +29,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/custom-f3a16b33.css">
+        <link rel="stylesheet" href="theme/custom-5a2814af.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-e78eed9d.js";
+            window.path_to_searchindex_js = "searchindex-216aa350.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-18bc0f3f.js"></script>
+        <script src="toc-4dfcd43b.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -181,6 +181,7 @@
                     <main>
                         <h1 id="funlink"><a href="#funlink" class="header">Funlink</a></h1>
 <div class="hero">
+<img class="logo" src="logo.svg" width="128" height="128" alt="">
 <h1>Funlink</h1>
 
 <p class="tagline">Let device players, games and script apps on the same computer find each other. One call to announce, one click for the user to connect.</p>
@@ -224,17 +225,18 @@
 </div>
 
 <h2 id="libraries"><a class="header" href="#libraries">Libraries</a></h2>
-<p>Four small libraries implement both roles, validate everything and handle timers, rate limits, expiry and goodbyes. All speak the same wire format and are tested against each other.</p>
+<p>Four small libraries implement both roles, validate everything and handle timers, rate limits, expiry and goodbyes. All speak the same wire format and are tested against each other. The C library and the Godot add-on are peers only.</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>Language</th><th><a href="#install">Install</a></th><th>Runtime dependencies</th></tr>
 </thead>
 <tbody>
-<tr><td>TypeScript / JavaScript</td><td><code>funlink-0.1.1.tgz</code> from the release</td><td>none (Node.js 20+, Electron)</td></tr>
-<tr><td>Rust</td><td>git dependency on tag <code>v0.1.1</code></td><td><code>serde</code>, <code>serde_json</code>, <code>getrandom</code></td></tr>
-<tr><td>C# / .NET</td><td><code>Funlink.0.1.1.nupkg</code> from the release</td><td>none (.NET 8+, AOT friendly)</td></tr>
-<tr><td>Java</td><td><code>funlink-0.1.1.jar</code> from the release</td><td>none (Java 17+)</td></tr>
+<tr><td>TypeScript / JavaScript</td><td><code>funlink-0.1.0.tgz</code> from the release</td><td>none (Node.js 20+, Electron)</td></tr>
+<tr><td>Rust</td><td>git dependency on tag <code>v0.1.0</code></td><td><code>serde</code>, <code>serde_json</code>, <code>getrandom</code></td></tr>
+<tr><td>C# / .NET</td><td><code>Funlink.0.1.0.nupkg</code> from the release</td><td>none (.NET 8+, AOT friendly)</td></tr>
+<tr><td>Java</td><td><code>funlink-0.1.0.jar</code> from the release</td><td>none (Java 17+)</td></tr>
+<tr><td>Godot (GDScript, peer only)</td><td><code>funlink-godot-0.1.0.zip</code> from the release</td><td>none (Godot 4.2+)</td></tr>
 </tbody>
 </table>
 </div>
@@ -249,28 +251,28 @@
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="install"><a class="header" href="#install">Install</a></h1>
 <p>The libraries are not on npm, crates.io, NuGet or Maven Central. Install them from a <a href="https://github.com/FapLandPartyDev/funlink/releases">GitHub release</a> or straight from the repository. Every release lists the files with their SHA-256 checksums in <code>SHA256SUMS</code>.</p>
-<p>Replace <code>0.1.1</code> with the <a href="https://github.com/FapLandPartyDev/funlink/releases/latest">latest release</a>.</p>
+<p>Replace <code>0.1.0</code> with the <a href="https://github.com/FapLandPartyDev/funlink/releases/latest">latest release</a>.</p>
 <div class="tabs" data-group="lang">
 <div class="tab" data-tab="ts" data-label="TypeScript">
 <p>npm installs the release tarball from its URL and records the URL in <code>package.json</code> and the lock file:</p>
-<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
+<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz
 </code></pre>
-<p>To build without network access, download <code>funlink-0.1.1.tgz</code> into your project and run <code>npm install ./funlink-0.1.1.tgz</code>.</p>
+<p>To build without network access, download <code>funlink-0.1.0.tgz</code> into your project and run <code>npm install ./funlink-0.1.0.tgz</code>.</p>
 </div>
 
 <div class="tab" data-tab="rust" data-label="Rust">
 <p>Cargo finds the crate in the <code>rust</code> directory of the repository:</p>
-<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
+<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.0
 </code></pre>
 <p>or in <code>Cargo.toml</code>:</p>
 <pre><code class="language-toml">[dependencies]
-funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.1" }
+funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.0" }
 </code></pre>
 <p><code>Cargo.lock</code> pins the exact commit.</p>
 </div>
 
 <div class="tab" data-tab="cs" data-label="C#">
-<p>Download <code>Funlink.0.1.1.nupkg</code> from the release into a <code>packages</code> directory next to your solution, then add a <code>nuget.config</code> beside it so every restore finds the package:</p>
+<p>Download <code>Funlink.0.1.0.nupkg</code> from the release into a <code>packages</code> directory next to your solution, then add a <code>nuget.config</code> beside it so every restore finds the package:</p>
 <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
 &lt;configuration&gt;
   &lt;packageSources&gt;
@@ -278,29 +280,42 @@ funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.1" }
   &lt;/packageSources&gt;
 &lt;/configuration&gt;
 </code></pre>
-<pre><code class="language-sh">dotnet add package Funlink --version 0.1.1
+<pre><code class="language-sh">dotnet add package Funlink --version 0.1.0
 </code></pre>
 <p>nuget.org stays available for your other packages.</p>
 </div>
 
 <div class="tab" data-tab="java" data-label="Java">
 <p><strong>Maven:</strong> download the jars and the pom from the release and install them into your local repository:</p>
-<pre><code class="language-sh">mvn install:install-file -Dfile=funlink-0.1.1.jar -DpomFile=funlink-0.1.1.pom \
-  -Dsources=funlink-0.1.1-sources.jar -Djavadoc=funlink-0.1.1-javadoc.jar
+<pre><code class="language-sh">mvn install:install-file -Dfile=funlink-0.1.0.jar -DpomFile=funlink-0.1.0.pom \
+  -Dsources=funlink-0.1.0-sources.jar -Djavadoc=funlink-0.1.0-javadoc.jar
 </code></pre>
 <p>then depend on it as usual:</p>
 <pre><code class="language-xml">&lt;dependency&gt;
   &lt;groupId&gt;io.github.faplandpartydev&lt;/groupId&gt;
   &lt;artifactId&gt;funlink&lt;/artifactId&gt;
-  &lt;version&gt;0.1.1&lt;/version&gt;
+  &lt;version&gt;0.1.0&lt;/version&gt;
 &lt;/dependency&gt;
 </code></pre>
-<p><strong>Gradle:</strong> put <code>funlink-0.1.1.jar</code> in <code>libs/</code>:</p>
+<p><strong>Gradle:</strong> put <code>funlink-0.1.0.jar</code> in <code>libs/</code>:</p>
 <pre><code class="language-kotlin">dependencies {
-    implementation(files("libs/funlink-0.1.1.jar"))
+    implementation(files("libs/funlink-0.1.0.jar"))
 }
 </code></pre>
 <p>The library has no dependencies, so the jar is all you need. On a build server, keep the jar in your repository or in your own Maven repository.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>Download <code>funlink-godot-0.1.0.zip</code> from the release and unpack it into your project folder:</p>
+<pre><code class="language-sh">unzip funlink-godot-0.1.0.zip -d my-game/
+</code></pre>
+<p>It holds <code>addons/funlink/</code>, which must end up next to <code>project.godot</code>. The add-on is plain GDScript for Godot 4.2 or later, so it works in every export without building anything. It registers the <strong>FunlinkPeer</strong> node; enabling it under <strong>Project Settings &gt; Plugins</strong> is optional.</p>
+<p>Export notes:</p>
+<ul>
+<li>Android needs the <strong>INTERNET</strong> permission in the export preset.</li>
+<li>Web exports cannot open sockets, so the add-on does nothing there.</li>
+</ul>
+<p>Godot .NET projects can use the C# library instead, which also finds hubs.</p>
 </div>
 
 </div>
@@ -312,26 +327,30 @@ funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.1" }
 <p>Install the library from the <a href="https://github.com/FapLandPartyDev/funlink/releases">GitHub release</a> or from git; <a href="#install">Install</a> has the steps for C# and Java.</p>
 <div class="tabs" data-group="lang">
 <div class="tab" data-tab="ts" data-label="TypeScript">
-<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
+<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz
 </code></pre>
 </div>
 
 <div class="tab" data-tab="rust" data-label="Rust">
-<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
+<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.0
 </code></pre>
 </div>
 
 <div class="tab" data-tab="cs" data-label="C#">
-<p>Put <code>Funlink.0.1.1.nupkg</code> in a local package source (<a href="#install">how</a>), then:</p>
-<pre><code class="language-sh">dotnet add package Funlink --version 0.1.1
+<p>Put <code>Funlink.0.1.0.nupkg</code> in a local package source (<a href="#install">how</a>), then:</p>
+<pre><code class="language-sh">dotnet add package Funlink --version 0.1.0
 </code></pre>
 </div>
 
 <div class="tab" data-tab="java" data-label="Java">
-<pre><code class="language-kotlin">// Gradle, with funlink-0.1.1.jar in libs/
-implementation(files("libs/funlink-0.1.1.jar"))
+<pre><code class="language-kotlin">// Gradle, with funlink-0.1.0.jar in libs/
+implementation(files("libs/funlink-0.1.0.jar"))
 </code></pre>
 <p>For Maven, install the jar and pom into your local repository first (<a href="#install">how</a>).</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>Download <code>funlink-godot-0.1.0.zip</code> from the release and unpack it into your project, so that <code>addons/funlink/</code> sits next to <code>project.godot</code>. Godot 4.2 or later; no plugin needs enabling. Godot .NET projects can use the C# library instead.</p>
 </div>
 
 </div>
@@ -390,6 +409,22 @@ try (var funlink = Funlink.announce(announcement)) {
 </code></pre>
 </div>
 
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript"># In an autoload, or any node that lives as long as the game.
+var funlink := FunlinkPeer.new()
+
+func _ready() -&gt; void:
+	funlink.app_id = "my-game"               # fixed name of your game
+	funlink.app_name = "My Game"
+	funlink.app_version = "1.0.0"
+	funlink.services = [{"protocol": "ofs-ws", "endpoint": "ws://127.0.0.1:8080/ofs"}]
+	add_child(funlink)                       # starts announcing
+
+# The node says bye when it leaves the tree or the window closes.
+</code></pre>
+<p>You can also add a <strong>FunlinkPeer</strong> node in the editor and fill in its properties in the inspector.</p>
+</div>
+
 </div>
 
 <p>That is all. A running RustyFunPlayer now shows a <strong>My Player</strong> card: <em>1.0.0 is running. Connect to follow its playback?</em></p>
@@ -440,6 +475,12 @@ try (var funlink = Funlink.announce(announcement)) {
 </code></pre>
 </div>
 
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript">funlink.services.append({"protocol": "buttplug-ws", "endpoint": "ws://127.0.0.1:12345"})
+funlink.update()
+</code></pre>
+</div>
+
 </div>
 
 <p>Stop announcing (close or dispose) when you no longer offer any service. Hubs forget an app 15 seconds after its last announcement anyway, so a crash cleans itself up.</p>
@@ -483,6 +524,14 @@ try (var funlink = Funlink.announce(announcement)) {
 </code></pre>
 </div>
 
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript">funlink.hubs_changed.connect(func(hubs: Array) -&gt; void:
+	for hub in hubs:
+		if hub.state == "connected":
+			$Status.text = "Connected to " + hub.hub.name)
+</code></pre>
+</div>
+
 </div>
 
 <div class="table-wrapper">
@@ -498,7 +547,7 @@ try (var funlink = Funlink.announce(announcement)) {
 </tbody>
 </table>
 </div>
-<p>Next: <a href="#choose-a-protocol">choose the right protocol</a>, then <a href="#test-your-integration">test it</a>.</p>
+<p>Next: <a href="#choose-a-protocol">choose the right protocol</a>, <a href="#test-your-integration">test it</a> and <a href="#show-that-you-support-funlink">add the badge</a> to your app’s page.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="find-apps-build-a-hub"><a class="header" href="#find-apps-build-a-hub">Find apps (build a hub)</a></h1>
 <p>Your app is a <strong>hub</strong> when it connects to other apps: a device player, a script tool. The hub listens on the first free port from 37420 to 37429 and tells you when a usable app appears, changes or leaves.</p>
@@ -645,6 +694,7 @@ else hub.SetState(peer, PeerState.Dismissed);
 <p>Validation, <code>Host</code> checks against DNS rebinding, rate limits (200 ms per app, 64 apps), 96 KiB body limit, expiry after 15 s, restart detection and, on Linux, refusing other users’ processes. Web pages are rejected unless you opt in (<code>allowBrowsers</code> / <code>allow_browsers</code> / <code>AllowBrowsers</code> / <code>withBrowsers</code>); then each peer carries its <code>origin</code> and you must show it in the prompt.</p>
 <h2 id="running-two-hubs"><a class="header" href="#running-two-hubs">Running two hubs</a></h2>
 <p>Ten ports allow several hubs at once (for example RustyFunPlayer and your app). Each hub gets every announcement independently. Coordinating which hub uses a service is not part of v1.</p>
+<p>Once your hub works, <a href="#show-that-you-support-funlink">add the “Funlink hub” badge</a> to its page.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="choose-a-protocol"><a class="header" href="#choose-a-protocol">Choose a protocol</a></h1>
 <p>Each service names a protocol, so a hub knows whether it can use it. Use a registered name when one fits; the libraries type them, so a typo does not compile.</p>
@@ -700,6 +750,135 @@ const sync = customProtocol("acme", "sync-ws");   // "x-acme-sync-ws"
 
 <p>Want a name registered? Open an issue with a short description and a link to the protocol’s documentation.</p>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="local-network"><a class="header" href="#local-network">Local network</a></h1>
+<p>Funlink also works between machines: a player on a Steam Deck can offer its OFS API to RustyFunPlayer on the desktop, and a Wi-Fi stroker can offer TCode over UDP. On the local network, peers announce over two transports at once:</p>
+<ul>
+<li><strong>DNS-SD</strong> (multicast DNS, what Bonjour and Avahi speak) as <code>_funlink._udp.local</code>;</li>
+<li>the <strong>Funlink beacon</strong>, the record as JSON in a UDP datagram on port 37420.</li>
+</ul>
+<p>Hubs listen on both and merge what they hear. The <a href="#local-network-1">specification</a> has the wire format; the libraries implement both transports without extra dependencies, and devices without a library follow <a href="#announce-a-wi-fi-device">Announce a Wi-Fi device</a>.</p>
+<p>Both sides opt in: a peer only announces on the network, and a hub only listens there, when you turn <code>lan</code> on.</p>
+<h2 id="announce-on-the-network"><a class="header" href="#announce-on-the-network">Announce on the network</a></h2>
+<p>Turn on <code>lan</code>. Loopback announcing continues as before; the library also writes a network copy of the record in which every endpoint host is <code>0.0.0.0</code>. Hubs replace that host with the address the packet came from.</p>
+<div class="tabs" data-group="lang">
+<div class="tab" data-tab="ts" data-label="TypeScript">
+<pre><code class="language-ts">import { announce } from "funlink";
+
+const funlink = announce(
+  {
+    id: "my-player",
+    name: "My Player",
+    services: [{ protocol: "ofs-ws", endpoint: "ws://127.0.0.1:8080/ofs" }],
+  },
+  { lan: true },
+);
+</code></pre>
+</div>
+
+<div class="tab" data-tab="rust" data-label="Rust">
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use funlink::{Announcement, Announcer, Protocol};
+
+let peer = Announcer::builder(
+    Announcement::new("my-player", "My Player").service(Protocol::OfsWs, "ws://127.0.0.1:8080/ofs"),
+)
+.lan(true)
+.start()?;
+<span class="boring">}</span></code></pre>
+</div>
+
+<div class="tab" data-tab="cs" data-label="C#">
+<pre><code class="language-csharp">await using var peer = FunlinkPeer.Announce(
+    new Announcement("my-player", "My Player",
+        [new Service(Protocol.OfsWs, "ws://127.0.0.1:8080/ofs")]),
+    options: new AnnounceOptions { Lan = true });
+</code></pre>
+</div>
+
+<div class="tab" data-tab="java" data-label="Java">
+<pre><code class="language-java">try (var funlink = Funlink.announcer(Announcement.of("my-player", "My Player",
+        Service.of(Protocol.OFS_WS, "ws://127.0.0.1:8080/ofs"))).lan(true).start()) {
+    // Run your app.
+}
+</code></pre>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript">funlink.lan = true
+funlink.lan_hosts = ["192.168.2.40"]   # optional: hubs on other subnets
+</code></pre>
+<p>Set both before the node enters the tree. Godot cannot share a UDP port, so the add-on never binds port 37420 and answers no queries; hubs find the game by its next announce, within 5 seconds. It announces over the beacon only, not over DNS-SD.</p>
+</div>
+
+</div>
+
+<p>Your service must then listen on the network too, for example on <code>0.0.0.0:8080</code>, not only on <code>127.0.0.1</code>. Anyone on the network can connect to it, so protect it as such.</p>
+<p>The network record leaves out the <code>icon</code> and services whose endpoints are not network sockets (<code>unix</code>, <code>serial</code>), and carries <code>ext</code> only in the beacon. It must fit in 1200 bytes, each DNS TXT string in 255 bytes, and features must not contain commas; otherwise announcing fails with <code>invalid_announce</code>. Hubs on other machines answer with a <code>status</code>, which appears in the announcer’s list of hubs like a loopback hub’s answer.</p>
+<h2 id="find-peers-on-the-network"><a class="header" href="#find-peers-on-the-network">Find peers on the network</a></h2>
+<div class="tabs" data-group="lang">
+<div class="tab" data-tab="ts" data-label="TypeScript">
+<pre><code class="language-ts">const hub = await startHub({
+  name: "My Player",
+  supports: ["tcode-udp", "ofs-ws"],
+  lan: true,
+  queryHosts: ["192.168.2.20"], // optional: peers on another subnet
+  onEvent: (event) =&gt; { /* event.peer.address is set for network peers */ },
+});
+hub.search(); // ask again now, for a "Search" button
+</code></pre>
+</div>
+
+<div class="tab" data-tab="rust" data-label="Rust">
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let hub = Hub::builder("My Player")
+    .supports([Protocol::TcodeUdp, Protocol::OfsWs])
+    .lan(true)
+    .query_hosts(["192.168.2.20".parse()?]) // optional: peers on another subnet
+    .start(|event| { /* event.peer().address is Some for network peers */ })?;
+hub.search();
+<span class="boring">}</span></code></pre>
+</div>
+
+<div class="tab" data-tab="cs" data-label="C#">
+<pre><code class="language-csharp">await using var hub = await FunlinkHub.StartAsync(
+    new HubOptions("My Player", [Protocol.TcodeUdp, Protocol.OfsWs])
+    {
+        Lan = true,
+        QueryHosts = [IPAddress.Parse("192.168.2.20")], // optional: peers on another subnet
+    },
+    e =&gt; { /* e.Peer.Address is set for network peers */ });
+hub.Search();
+</code></pre>
+</div>
+
+<div class="tab" data-tab="java" data-label="Java">
+<pre><code class="language-java">var options = HubOptions.of("My Player", Protocol.TCODE_UDP, Protocol.OFS_WS)
+    .withLan(true)
+    .withQueryHosts(InetAddress.getByName("192.168.2.20")); // optional: peers on another subnet
+try (var hub = Funlink.hub(options, event -&gt; { /* peer().address() is present for network peers */ })) {
+    hub.search();
+}
+</code></pre>
+</div>
+
+</div>
+
+<p>A network peer’s <code>address</code> is the IP its packets came from, and the endpoints in its services already use that address. Loopback peers have no <code>address</code>. Events, expiry after 15 seconds and <code>setState</code> work as for loopback peers.</p>
+<p>What the library checks for you: only loopback, private, link-local and unique-local source addresses count; endpoints always point at the sender; at most 64 network peers and 8 per address; a peer on this machine that also announces over loopback appears once, as a loopback peer.</p>
+<p>What your hub must do: ask before connecting, show the peer’s address in the prompt, and remember <strong>Always connect</strong> and <strong>Never ask</strong> per address and <code>id</code>. Do not act on <code>ext</code> data that names files, programs or processes; it describes another machine. A peer with Wi-Fi and Ethernet may appear once per address; offer it once.</p>
+<h2 id="firewalls"><a class="header" href="#firewalls">Firewalls</a></h2>
+<p>The network transports need UDP ports 5353 (DNS-SD) and 37420 (beacon) open for incoming packets on the hub’s machine:</p>
+<ul>
+<li><strong>Linux:</strong> open both ports, for example with <code>networking.firewall.allowedUDPPorts</code> on NixOS.</li>
+<li><strong>macOS:</strong> the first start asks for permission to find devices on the local network. A bundled app needs <code>NSLocalNetworkUsageDescription</code> and <code>_funlink._udp</code> in <code>NSBonjourServices</code> in its <code>Info.plist</code>.</li>
+<li><strong>Windows:</strong> the first start shows a firewall prompt; an installer can add the rule instead.</li>
+</ul>
+<p>Guest networks and some routers block traffic between devices. Then only <code>queryHosts</code> with the peer’s address can reach it, if anything does.</p>
+<h2 id="testing"><a class="header" href="#testing">Testing</a></h2>
+<p><code>avahi-browse -rt _funlink._udp</code> (Linux) or <code>dns-sd -B _funlink._udp</code> (macOS) lists network peers. Set <code>FUNLINK_LAN_PORT</code> to move the beacon to another port, so experiments do not reach the hubs on your network.</p>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="test-your-integration"><a class="header" href="#test-your-integration">Test your integration</a></h1>
 <h2 id="against-rustyfunplayer"><a class="header" href="#against-rustyfunplayer">Against RustyFunPlayer</a></h2>
 <ol>
@@ -748,6 +927,63 @@ await peer.close();
   -d '{"id":"test","session":"abcdefgh","name":"Test","services":[{"protocol":"ofs-ws","endpoint":"ws://127.0.0.1:8080/ofs"}]}'
 </code></pre>
 <p>A <code>200</code> answer names the hub, the protocols it supports and your <code>state</code>. Try ports 37421 and up if another program holds 37420.</p>
+<p>Once it works, <a href="#show-that-you-support-funlink">add the badge</a> to your app’s page.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="show-that-you-support-funlink"><a class="header" href="#show-that-you-support-funlink">Show that you support Funlink</a></h1>
+<p>Users can’t tell from the outside whether an app speaks Funlink. If yours
+does, put a badge where people decide what to download: your EroScripts post,
+your README, your website or your store page. It tells them that your app and
+their other apps find each other without typing ports and URLs.</p>
+<h2 id="pick-your-badge"><a class="header" href="#pick-your-badge">Pick your badge</a></h2>
+<div class="badges">
+<figure>
+<img src="badges/funlink-included.svg" width="264" height="96" alt="Funlink included">
+<figcaption>
+<p><strong>Funlink included</strong>: your app <a href="#announce-your-app">announces itself</a>, so hubs offer
+to connect to it. Use it for games, script apps and devices.</p>
+<p><a href="badges/funlink-included.png">PNG</a> · <a href="badges/funlink-included.svg">SVG</a></p>
+</figcaption>
+</figure>
+<figure>
+<img src="badges/funlink-hub.svg" width="264" height="96" alt="Funlink hub">
+<figcaption>
+<p><strong>Funlink hub</strong>: your app <a href="#find-apps-build-a-hub">finds announced apps</a> and connects to them.
+Use it for device players such as RustyFunPlayer.</p>
+<p><a href="badges/funlink-hub.png">PNG</a> · <a href="badges/funlink-hub.svg">SVG</a></p>
+</figcaption>
+</figure>
+</div>
+
+<p>An app that does both may show both badges.</p>
+<h2 id="eroscripts"><a class="header" href="#eroscripts">EroScripts</a></h2>
+<p>Forums such as EroScripts usually accept PNG uploads but not SVG, so use the
+PNG. It is drawn at twice its display size so it stays sharp on
+high-resolution screens:</p>
+<ol>
+<li>Download the PNG of your badge.</li>
+<li>Drag it into the post editor.</li>
+<li>Change the size in the inserted line to <code>264x96</code>:</li>
+</ol>
+<pre><code class="language-markdown">![Funlink included|264x96](upload://…)
+</code></pre>
+<p>Put it near the top of your post, next to the download link, and mention in a
+sentence what it means for your users, for example: <em>“Supports Funlink:
+RustyFunPlayer offers to connect as soon as the game starts.”</em></p>
+<h2 id="readmes-and-websites"><a class="header" href="#readmes-and-websites">READMEs and websites</a></h2>
+<p>Link the badge to this site, so curious users find out what it means:</p>
+<pre><code class="language-markdown">[![Funlink included](https://faplandpartydev.github.io/funlink/badges/funlink-included.svg)](https://faplandpartydev.github.io/funlink/)
+</code></pre>
+<pre><code class="language-html">&lt;a href="https://faplandpartydev.github.io/funlink/"&gt;
+  &lt;img src="https://faplandpartydev.github.io/funlink/badges/funlink-hub.svg" width="264" height="96" alt="Funlink hub"&gt;
+&lt;/a&gt;
+</code></pre>
+<p>Copying the files into your own repository works just as well.</p>
+<h2 id="license"><a class="header" href="#license">License</a></h2>
+<p>The badges are free to use, copy and modify without asking or giving credit.
+They are dedicated to the public domain under
+<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Showing a badge
+does not mean that the Funlink project reviewed or endorses your app; please
+only show it when your app supports Funlink.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="send-scripts-to-a-device-player"><a class="header" href="#send-scripts-to-a-device-player">Send scripts to a device player</a></h1>
 <p>Your app plays media with funscripts (a game, a video site wrapper, an editor) and you want devices to follow it, without writing device code. The library’s <strong>OFS server</strong> does it in one call: it serves the OpenFunscripter WebSocket API, speaks <a href="#ofs-ws-extended-v1">ofs-ws-extended</a> and announces itself over Funlink. RustyFunPlayer shows a <strong>Connect</strong> card, follows your playback and drives every device the user has, on every axis, with the user’s limits.</p>
@@ -1006,7 +1242,6 @@ while (running)
 </tbody>
 </table>
 </div>
-<p>Older RustyFunPlayer and FapLand releases that use the earlier message names (<code>rfp_hello</code>, <code>fapland_set_range</code>, …) work automatically.</p>
 <h2 id="without-the-library"><a class="header" href="#without-the-library">Without the library</a></h2>
 <p>The protocol is small enough to serve yourself. The rest of this page shows what the OFS server does on the wire.</p>
 <h3 id="serve-the-ofs-websocket-api"><a class="header" href="#serve-the-ofs-websocket-api">Serve the OFS WebSocket API</a></h3>
@@ -1169,10 +1404,153 @@ const funlink = announce({
 
 <p>Unity games can do this from a BepInEx plugin; any HTTP client works, see <a href="#without-a-library">Without a library</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="announce-a-wi-fi-device"><a class="header" href="#announce-a-wi-fi-device">Announce a Wi-Fi device</a></h1>
+<p>A device on the local network, such as an ESP32 stroker that takes TCode over UDP, announces itself without a library: it sends the <a href="#beacon">beacon</a> and registers a <a href="#dns-sd">DNS-SD</a> service. A hub with local network discovery turned on, such as RustyFunPlayer, then offers to play on it.</p>
+<p>Hubs only listen on the local network when their user turned that on, and they always ask before they connect to a device there.</p>
+<p>The <a href="https://github.com/FapLandPartyDev/funlink/tree/main/c">C library</a> does all of this for Arduino boards (ESP32, ESP8266, Pico W) with fixed buffers and fuzzed parsers; this page shows what it sends, for firmware that cannot use it.</p>
+<h2 id="what-the-device-sends"><a class="header" href="#what-the-device-sends">What the device sends</a></h2>
+<ul>
+<li>Its record, with <code>0.0.0.0</code> as the host of every endpoint. The hub uses the address the packet came from instead, so the record does not need to know the device’s IP address.</li>
+<li>No <code>icon</code>; keep the record under 1200 bytes.</li>
+<li>A stable <code>id</code>, for example derived from the chip’s MAC address, and a new random <code>session</code> at every boot.</li>
+</ul>
+<h2 id="esp32-arduino"><a class="header" href="#esp32-arduino">ESP32 (Arduino)</a></h2>
+<p>The sketch below does both transports. Replace <code>SR6</code>, the port and the TCode handling with your device’s.</p>
+<pre><code class="language-cpp">#include &lt;WiFi.h&gt;
+#include &lt;WiFiUdp.h&gt;
+#include &lt;ESPmDNS.h&gt;
+
+const uint16_t TCODE_PORT = 8000;          // where the device takes TCode over UDP
+const uint16_t FUNLINK_PORT = 37420;
+const IPAddress FUNLINK_GROUP(239, 255, 37, 20);
+const IPAddress BROADCAST(255, 255, 255, 255);
+
+WiFiUDP sender;    // sends announces from a random port; hub status replies arrive here
+WiFiUDP listener;  // port 37420: hub queries
+String id;
+char session[17];
+String announce;
+uint32_t lastAnnounce = 0;
+IPAddress lastAsker;
+uint32_t lastAnswer = 0;
+
+void sendAnnounce(IPAddress to, uint16_t port) {
+  sender.beginPacket(to, port);
+  sender.print(announce);
+  sender.endPacket();
+}
+
+void setup() {
+  WiFi.begin("ssid", "password");
+  while (WiFi.status() != WL_CONNECTED) delay(100);
+  WiFi.setSleep(false);  // modem sleep misses multicast queries
+
+  id = "sr6-" + String((uint32_t)ESP.getEfuseMac(), HEX);
+  snprintf(session, sizeof session, "%08lx%08lx",
+           (unsigned long)esp_random(), (unsigned long)esp_random());
+  announce = String("{\"funlink\":1,\"type\":\"announce\",\"id\":\"") + id +
+             "\",\"session\":\"" + session +
+             "\",\"name\":\"SR6\",\"version\":\"1.0.0\",\"services\":[{\"protocol\":\"tcode-udp\","
+             "\"endpoint\":\"udp://0.0.0.0:" + TCODE_PORT + "\"}]}";
+
+  sender.begin(0);
+  listener.beginMulticast(FUNLINK_GROUP, FUNLINK_PORT);
+
+  // DNS-SD: _funlink._udp.local with the record in TXT.
+  MDNS.begin((String("funlink-") + session).c_str());
+  MDNS.setInstanceName(String("SR6 ") + String(session).substring(0, 8));
+  MDNS.addService("funlink", "udp", TCODE_PORT);
+  MDNS.addServiceTxt("funlink", "udp", "v", "1");
+  MDNS.addServiceTxt("funlink", "udp", "id", id);
+  MDNS.addServiceTxt("funlink", "udp", "s", session);
+  MDNS.addServiceTxt("funlink", "udp", "n", "SR6");
+  MDNS.addServiceTxt("funlink", "udp", "ver", "1.0.0");
+  MDNS.addServiceTxt("funlink", "udp", "p0",
+                     String("tcode-udp udp://0.0.0.0:") + TCODE_PORT);
+}
+
+void loop() {
+  // Announce every 5 seconds to the group and as a broadcast.
+  if (millis() - lastAnnounce &gt;= 5000 || lastAnnounce == 0) {
+    lastAnnounce = millis();
+    sendAnnounce(FUNLINK_GROUP, FUNLINK_PORT);
+    sendAnnounce(BROADCAST, FUNLINK_PORT);
+  }
+
+  // Answer a hub's query, only to the hub, at most once per second per hub.
+  if (listener.parsePacket() &gt; 0) {
+    char buffer[256];
+    int length = listener.read(buffer, sizeof buffer - 1);
+    buffer[length &gt; 0 ? length : 0] = 0;
+    IPAddress hub = listener.remoteIP();
+    uint16_t port = listener.remotePort();
+    bool query = strstr(buffer, "\"funlink\":1") &amp;&amp; strstr(buffer, "\"type\":\"query\"");
+    if (query &amp;&amp; (hub != lastAsker || millis() - lastAnswer &gt;= 1000)) {
+      delay(random(20, 121));
+      sendAnnounce(hub, port);
+      lastAsker = hub;
+      lastAnswer = millis();
+    }
+  }
+
+  // Hubs answer each announce with a status; read it to show "connected".
+  if (sender.parsePacket() &gt; 0) {
+    sender.flush();
+  }
+
+  // ... handle TCode on TCODE_PORT ...
+}
+</code></pre>
+<p><code>ESPmDNS</code> answers queries with its own TTLs, which is fine: hubs only treat a TTL of 0 as a goodbye and otherwise forget a device 15 seconds after they last heard of it.</p>
+<h2 id="check-it"><a class="header" href="#check-it">Check it</a></h2>
+<p>On Linux, <code>avahi-browse -rt _funlink._udp</code> lists the device with its TXT record. To see the beacon, listen on the port:</p>
+<pre><code class="language-sh">socat -u UDP4-RECVFROM:37420,reuseaddr,ip-add-membership=239.255.37.20:0.0.0.0,fork -
+</code></pre>
+<p>In RustyFunPlayer, turn on <strong>Settings &gt; Funlink &gt; Find apps and devices on the local network</strong>. On NixOS, also set <code>programs.rustyfunplayer.funlinkLan.openFirewall = true;</code> so the firewall lets the packets in.</p>
+<h2 id="security"><a class="header" href="#security">Security</a></h2>
+<p>Anyone on the network can send these packets, and anyone can connect to the device’s TCode port. Hubs therefore ask before every new device and remember answers per address. Keep such devices on a home network you trust, and do not forward their ports to the internet.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="godot-game"><a class="header" href="#godot-game">Godot game</a></h1>
+<p>The Godot add-on announces a game to Funlink hubs such as RustyFunPlayer. It is plain GDScript for Godot 4.2 or later: copy it in, add one node, and hubs offer the player a one-click <strong>Connect</strong> to the services your game runs, such as an OFS WebSocket or a Buttplug server.</p>
+<h2 id="1-add-the-add-on"><a class="header" href="#1-add-the-add-on">1. Add the add-on</a></h2>
+<p>Download <code>funlink-godot-0.1.0.zip</code> from the <a href="https://github.com/FapLandPartyDev/funlink/releases">release</a> and unpack it so that <code>addons/funlink/</code> sits next to <code>project.godot</code>. Enabling it under <strong>Project Settings &gt; Plugins</strong> is optional.</p>
+<h2 id="2-announce-1"><a class="header" href="#2-announce-1">2. Announce</a></h2>
+<p>Add a <strong>FunlinkPeer</strong> node to a scene that lives as long as the game, or create one in an autoload:</p>
+<pre><code class="language-gdscript">extends Node
+
+var funlink := FunlinkPeer.new()
+
+func _ready() -&gt; void:
+	funlink.app_id = "my-game"
+	funlink.app_name = "My Game"
+	funlink.app_version = "1.0.0"
+	funlink.icon = preload("res://icon.svg")
+	funlink.services = [{"protocol": "ofs-ws", "endpoint": "ws://127.0.0.1:8080/ofs"}]
+	add_child(funlink)
+</code></pre>
+<p>The node announces when it enters the tree and every 5 seconds after, also while the game is paused. It says bye when it leaves the tree or the window closes.</p>
+<p>When a service starts or stops, change <code>services</code> and call <code>funlink.update()</code>.</p>
+<h2 id="3-show-the-hubs-answer"><a class="header" href="#3-show-the-hubs-answer">3. Show the hub’s answer</a></h2>
+<pre><code class="language-gdscript">funlink.hubs_changed.connect(func(hubs: Array) -&gt; void:
+	var names := hubs.filter(func(hub): return hub.state == "connected").map(func(hub): return hub.hub.name)
+	$Status.text = "Connected to " + ", ".join(names) if names else "")
+</code></pre>
+<p>Each entry has <code>hub</code> (<code>id</code>, <code>name</code>, maybe <code>version</code>), <code>supported</code>, <code>state</code> and <code>address</code>.</p>
+<h2 id="4-optional-the-local-network"><a class="header" href="#4-optional-the-local-network">4. Optional: the local network</a></h2>
+<p>For a game on a Steam Deck or a standalone headset that should reach RustyFunPlayer on a PC, set <code>funlink.lan = true</code> before adding the node, and let your services listen on all interfaces instead of <code>127.0.0.1</code>. <code>lan_hosts</code> also sends the announce to fixed addresses, such as a hub on another subnet. See <a href="#local-network">Local network</a> for what changes.</p>
+<h2 id="exports"><a class="header" href="#exports">Exports</a></h2>
+<ul>
+<li><strong>Android:</strong> enable the INTERNET permission in the export preset.</li>
+<li><strong>Web:</strong> browsers cannot open these sockets; <code>start()</code> returns <code>ERR_UNAVAILABLE</code>.</li>
+<li><strong>Godot .NET:</strong> you may use the C# library instead, which also finds hubs.</li>
+</ul>
+<h2 id="license-1"><a class="header" href="#license-1">License</a></h2>
+<p>The add-on is under the LGPL-3.0-or-later with a linking exception, so a game can ship it inside its export without providing the means to relink it. Changes to the add-on itself stay under the LGPL.</p>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="electron-app"><a class="header" href="#electron-app">Electron app</a></h1>
 <p>Run Funlink in Electron’s <strong>main process</strong>: it needs Node’s HTTP server and runs while windows come and go. Talk to the renderer over IPC.</p>
 <p>This example is a device player such as FunSync Player: it drives devices through Buttplug and TCode over WebSocket, so it runs a hub for those two protocols and asks the user before connecting.</p>
-<pre><code class="language-ts">//   npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
+<pre><code class="language-ts">//   npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz
 
 import { app, BrowserWindow, ipcMain } from "electron";
 import { startHub, type Peer } from "funlink";
@@ -1481,6 +1859,177 @@ the user for local network access.</p>
 <p>When an <code>Origin</code> header is present, the hub MUST show that origin in the
 prompt and MUST store “always connect” decisions per origin and <code>id</code>, never per
 <code>id</code> alone. A hub MAY reject all browser origins.</p>
+<h2 id="local-network-1"><a class="header" href="#local-network-1">Local network</a></h2>
+<p>Everything above happens on one machine. A peer on another machine of the
+local network, such as a TCode device with Wi-Fi or a player on a Steam Deck,
+announces the same record through two transports instead:</p>
+<ul>
+<li><strong>DNS-SD over multicast DNS</strong> (RFC 6762 and RFC 6763), the standard that
+Bonjour and Avahi implement, under the service type <code>_funlink._udp.local</code>.</li>
+<li><strong>The Funlink beacon</strong>: the record as JSON in a UDP datagram on port 37420,
+sent to a multicast group and as a broadcast.</li>
+</ul>
+<p>Hubs that support the local network listen on both and merge what they hear.
+A peer MAY use either transport or both; small firmware may prefer the beacon,
+which needs no DNS stack, and DNS-SD makes the peer visible in standard
+browsers such as <code>avahi-browse</code> or Bonjour Browser.</p>
+<p>Discovery on the local network is a separate choice on both sides. A hub
+MUST NOT listen on the local network unless its user turned that on, and a
+peer announces there only when the application asks for it.</p>
+<h3 id="endpoints"><a class="header" href="#endpoints">Endpoints</a></h3>
+<p>A peer does not know which of its addresses a hub reaches it by, so it writes
+the host of each endpoint as <code>0.0.0.0</code>, such as <code>ws://0.0.0.0:8080/ofs</code>. A hub
+MUST replace the host of every endpoint with the source address of the packet
+that carried the record, whatever host the record names. A record therefore
+cannot point a hub at another machine. An IPv6 source address is written in
+brackets, with a zone as in RFC 6874, such as <code>ws://[fe80::1%25eth0]:8080/</code>.</p>
+<p>Services whose scheme does not name a network socket, such as <code>unix</code> or
+<code>serial</code>, MUST be dropped; a record without other services is ignored. The
+services of a local network record listen on a network interface, so anyone
+on the network can connect to them, and peers SHOULD protect them
+accordingly.</p>
+<h3 id="record-limits"><a class="header" href="#record-limits">Record limits</a></h3>
+<p>A local network record is the record of <a href="#record">Announce</a> with these
+differences:</p>
+<ul>
+<li>It has no <code>icon</code>.</li>
+<li>Over DNS-SD it has no <code>ext</code> either.</li>
+<li>The whole record, encoded as described below, fits in 1200 bytes.</li>
+</ul>
+<h3 id="dns-sd"><a class="header" href="#dns-sd">DNS-SD</a></h3>
+<p>A peer registers one instance of <code>_funlink._udp.local</code>:</p>
+<ul>
+<li><strong>Instance name</strong>: the display name, cut to at most 54 bytes at a character
+boundary, a space and the first 8 characters of the session, such as
+<code>Stroker f3a91c0e</code>. Hubs ignore instance names.</li>
+<li><strong>SRV</strong>: target <code>funlink-&lt;session&gt;.local</code>, with an A record of each of the
+peer’s IPv4 addresses. The port is the port of the first service. Hubs
+ignore the target and the port.</li>
+<li><strong>TXT</strong>, with <code>v</code> first. Hubs accept the other keys in any order.</li>
+</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Required</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>v</code></td><td>yes</td><td><code>1</code></td></tr>
+<tr><td><code>id</code></td><td>yes</td><td>The record’s <code>id</code>.</td></tr>
+<tr><td><code>s</code></td><td>yes</td><td>The record’s <code>session</code>.</td></tr>
+<tr><td><code>n</code></td><td>yes</td><td>The record’s <code>name</code>.</td></tr>
+<tr><td><code>ver</code></td><td>no</td><td>The record’s <code>version</code>.</td></tr>
+<tr><td><code>p0</code> to <code>p7</code></td><td><code>p0</code></td><td>Service N as its protocol, a space and its endpoint, such as <code>ofs-ws ws://0.0.0.0:8080/ofs</code>.</td></tr>
+<tr><td><code>f0</code> to <code>f7</code></td><td>no</td><td>The features of service N, separated by commas.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Services are numbered from 0 without gaps; a hub stops at the first missing
+<code>p&lt;N&gt;</code>. Each <code>key=value</code> string is at most 255 bytes, as DNS requires, and
+the TXT data is at most 1200 bytes. Features MUST NOT contain commas in a
+record announced over DNS-SD.</p>
+<p>Timing:</p>
+<ul>
+<li>PTR, SRV and TXT records SHOULD have a TTL of 15 seconds and A records
+one of 120 seconds. Hubs do not rely on other TTLs than 0, so the defaults
+of an existing mDNS stack also work.</li>
+<li>A peer announces its records unsolicited when it starts, again 1 second
+later, and whenever the record changes. It answers every query for
+<code>_funlink._udp.local</code> by multicast after a random delay of 20 to 120
+milliseconds, with the PTR record as the answer and the SRV, TXT and A
+records as additional records. On a clean exit it sends the same records
+with a TTL of 0.</li>
+<li>A hub sends a query for the PTR records of <code>_funlink._udp.local</code> to
+<code>224.0.0.251:5353</code> when it starts, 1 second later and then every 5 seconds.
+It MUST NOT list known answers, so that every peer answers each query.</li>
+<li>A hub reads every response that carries a PTR record of
+<code>_funlink._udp.local</code> with the instance’s SRV and TXT records in the same
+packet, and MAY query SRV and TXT on their own when a response lacks them.
+A record with a TTL of 0 counts as a bye.</li>
+</ul>
+<p>IPv4 is required. Peers and hubs MAY also use <code>[ff02::fb]:5353</code>.</p>
+<h3 id="beacon"><a class="header" href="#beacon">Beacon</a></h3>
+<p>Every beacon datagram is one UTF-8 JSON object of at most 1200 bytes with the
+fields <code>funlink</code>, which is <code>1</code>, and <code>type</code>. Receivers MUST ignore datagrams
+that are larger, are not such an object, have another <code>funlink</code> value, or
+have an unknown <code>type</code>, without answering them.</p>
+<p>The beacon uses UDP port 37420, the multicast group <code>239.255.37.20</code> and the
+limited broadcast address <code>255.255.255.255</code>. If the environment variable
+<code>FUNLINK_LAN_PORT</code> is set, hubs and peers use that port instead; this is
+meant for tests.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>type</code></th><th>Sender</th><th>Other fields</th></tr>
+</thead>
+<tbody>
+<tr><td><code>announce</code></td><td>Peer</td><td>The record: <code>id</code>, <code>session</code>, <code>name</code>, <code>version</code>, <code>services</code>, <code>ext</code>.</td></tr>
+<tr><td><code>bye</code></td><td>Peer</td><td><code>id</code>, <code>session</code>.</td></tr>
+<tr><td><code>query</code></td><td>Hub</td><td>None.</td></tr>
+<tr><td><code>status</code></td><td>Hub</td><td><code>id</code> and <code>session</code> of the peer, then <code>hub</code>, <code>supported</code> and <code>state</code> as in the <a href="#response">response</a> to an announce.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{"funlink":1,"type":"announce","id":"sr6-a41c","session":"f3a91c0e5b7d","name":"SR6","services":[{"protocol":"tcode-udp","endpoint":"udp://0.0.0.0:8000"}]}
+</code></pre>
+<p>A peer:</p>
+<ul>
+<li>binds port 37420 with address reuse (<code>SO_REUSEADDR</code>, and <code>SO_REUSEPORT</code>
+where it exists), so that several peers and hubs share it, and joins the
+multicast group on each IPv4 interface; a peer that cannot set address reuse,
+such as one written in a game engine without that option, MUST NOT bind
+the port, so that it never keeps a hub on the same machine from listening;
+it then answers no queries, and hubs find it by its next announce;</li>
+<li>sends its datagrams from a second socket on a random port, so that answers
+reach it and not another program on port 37420;</li>
+<li>sends <code>announce</code> when it starts and then every 5 seconds, each time to the
+multicast group and to the broadcast address;</li>
+<li>answers a <code>query</code> with an <code>announce</code> sent only to the query’s source address
+and port, after a random delay of 20 to 120 milliseconds, and at most once
+per second for each source address;</li>
+<li>MAY send <code>bye</code> to the group and the broadcast address on a clean exit.</li>
+</ul>
+<p>A hub:</p>
+<ul>
+<li>binds and joins like a peer, and sends from a second socket on a random port;</li>
+<li>sends <code>query</code> to the group and the broadcast address when it starts, 1
+second later and whenever the user asks to search again;</li>
+<li>MAY send <code>query</code> to addresses that the user entered, which reaches peers
+on other subnets. It repeats these queries every 5 seconds, because the
+announces of such peers do not cross the router;</li>
+<li>treats an <code>announce</code> that answers its query like any other;</li>
+<li>answers each <code>announce</code> with a <code>status</code> sent only to its source address and
+port, at most once per second for each peer. Peers MAY ignore it.</li>
+</ul>
+<h3 id="hub-rules-for-the-local-network"><a class="header" href="#hub-rules-for-the-local-network">Hub rules for the local network</a></h3>
+<p>On top of the <a href="#hub-rules">hub rules</a>, a hub:</p>
+<ul>
+<li>MUST ignore packets whose source address is not a loopback address, a
+private IPv4 address (<code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>), a
+link-local address (<code>169.254.0.0/16</code>, <code>fe80::/10</code>) or a unique local IPv6
+address (<code>fc00::/7</code>).</li>
+<li>MUST validate the record as an announce, except that endpoint hosts are
+replaced as described in <a href="#endpoints">Endpoints</a> and not checked.</li>
+<li>MUST key entries by source address and <code>id</code>. The same key heard over DNS-SD
+and the beacon is one entry; its record is the latest one heard, but
+<code>ext</code> from the beacon stays until the beacon record changes or expires.</li>
+<li>MUST ignore a local network record with the <code>id</code> and <code>session</code> of a peer
+that announces over loopback HTTP, and drops such an entry when the loopback
+announce arrives later.</li>
+<li>MUST treat a record with the <code>id</code> and <code>session</code> of an existing entry but
+from another source address, such as from a peer with Wi-Fi and Ethernet,
+as a sign of life of that entry only. It neither creates a second entry nor
+changes the record or address of the first.</li>
+<li>MUST forget an entry 15 seconds after it last heard the record by either
+transport, or at once on <code>bye</code> or a DNS-SD TTL of 0.</li>
+<li>MUST NOT keep more than 64 entries from the local network, nor more than 8
+from one source address, and ignores records for one key and transport
+that arrive less than 200 milliseconds apart. A peer announces over both
+transports at once, so the gap does not apply across them.</li>
+<li>MUST NOT act on <code>ext</code> data of a local network record that names files,
+programs or processes, because it describes another machine.</li>
+<li>MUST show the source address in the prompt and MUST store “always connect”
+and “never ask” decisions per address and <code>id</code>, never per <code>id</code> alone.</li>
+</ul>
 <h2 id="compatibility-rules"><a class="header" href="#compatibility-rules">Compatibility rules</a></h2>
 <ul>
 <li>Receivers MUST ignore unknown fields, unknown <code>state</code> values, unknown
@@ -1496,7 +2045,7 @@ MAY announce to several versions.</li>
 <tr><th><code>protocol</code></th><th>Endpoint schemes</th><th>Description</th></tr>
 </thead>
 <tbody>
-<tr><td><code>ofs-ws</code></td><td><code>ws</code>, <code>wss</code></td><td>OpenFunscripter WebSocket API. Feature <code>fapland-native</code>: the earlier name of <code>ofs-ws-fapland</code>, which FapLand keeps announcing for older hubs.</td></tr>
+<tr><td><code>ofs-ws</code></td><td><code>ws</code>, <code>wss</code></td><td>OpenFunscripter WebSocket API.</td></tr>
 <tr><td><code>ofs-ws-extended</code></td><td><code>ws</code>, <code>wss</code></td><td>OpenFunscripter WebSocket API with device state and range edits. See <a href="#ofs-ws-extended-v1">ofs-ws-extended</a>. Announced beside an <code>ofs-ws</code> service with the same endpoint.</td></tr>
 <tr><td><code>ofs-ws-fapland</code></td><td><code>ws</code>, <code>wss</code></td><td>Alias of <code>ofs-ws-extended</code> that FapLand announces. Hubs that support one of the two MUST support both.</td></tr>
 <tr><td><code>buttplug-ws</code></td><td><code>ws</code>, <code>wss</code></td><td>Buttplug protocol server, such as Intiface.</td></tr>
@@ -1607,7 +2156,9 @@ while True:
 <li>Coordination between several hubs, so that a service used by one hub is not
 offered by another.</li>
 <li>A peer request such as “connect me now” for a button in the peer’s UI.</li>
-<li>Discovery on the local network through DNS-SD with the same fields.</li>
+<li>Pairing with keys, so that a hub can trust a peer on the local network
+across addresses and connect to it without asking.</li>
+<li>A hub that announces itself on the local network.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="ofs-ws-extended-v1"><a class="header" href="#ofs-ws-extended-v1">ofs-ws-extended v1</a></h1>
@@ -1678,7 +2229,7 @@ hub that supports one of the two names MUST support both. Other apps use
 <code>ofs-ws-extended</code>.</p>
 <h2 id="handshake"><a class="header" href="#handshake">Handshake</a></h2>
 <p>Right after connecting, a player that implements the extension sends:</p>
-<pre><code class="language-json">{ "type": "command", "name": "device_hello", "data": { "protocol": 1, "application": "RustyFunPlayer", "version": "0.2.0" } }
+<pre><code class="language-json">{ "type": "command", "name": "device_hello", "data": { "protocol": 1, "application": "RustyFunPlayer", "version": "0.1.0" } }
 </code></pre>
 <p>An app that implements it answers:</p>
 <pre><code class="language-json">{ "type": "event", "name": "device_hello", "data": { "protocol": 1, "application": "FapLand", "version": "0.6.32" } }
@@ -1778,27 +2329,6 @@ other users.</li>
 <li>New fields may be added within version 1. Incompatible changes raise
 <code>protocol</code>.</li>
 </ul>
-<h2 id="earlier-names"><a class="header" href="#earlier-names">Earlier names</a></h2>
-<p>FapLand and RustyFunPlayer used FapLand-specific names before this
-specification. Implementations MAY accept them so older releases keep
-working:</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Name</th><th>Earlier names</th></tr>
-</thead>
-<tbody>
-<tr><td><code>device_hello</code> command</td><td><code>rfp_hello</code>, <code>mfp_hello</code></td></tr>
-<tr><td><code>device_hello</code> event</td><td><code>fapland_hello</code></td></tr>
-<tr><td><code>device_state</code></td><td><code>rfp_state</code>, <code>mfp_state</code></td></tr>
-<tr><td><code>device_set_range</code></td><td><code>fapland_set_range</code></td></tr>
-<tr><td>Funlink protocol <code>ofs-ws-extended</code> or <code>ofs-ws-fapland</code></td><td><code>ofs-ws</code> with the feature <code>fapland-native</code></td></tr>
-</tbody>
-</table>
-</div>
-<p>A peer that answers with an earlier name expects the earlier names for the
-rest of the session. A player that sends both hellos MUST use the new names
-once it receives <code>device_hello</code>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="library-api"><a class="header" href="#library-api">Library API</a></h1>
 <p>The four libraries share one design: <strong><code>announce</code></strong> for peers, <strong>start a hub</strong> for hubs, typed <strong>protocols</strong>, and an <strong>error</strong> with a spec error code. The table maps the names; details follow per language. Doc comments in each package carry the full API.</p>
@@ -1817,13 +2347,16 @@ once it receives <code>device_hello</code>.</p>
 <tr><td>Serve OFS (ofs-ws-extended)</td><td><code>await serveOfs(options)</code></td><td><code>OfsServer::builder(name).start(f)?</code></td><td><code>await OfsServer.StartAsync(options, f)</code></td><td><code>Ofs.serve(options, f)</code></td></tr>
 <tr><td>Feed it</td><td><code>setMedia</code>, <code>setScript</code>, <code>setPlaying</code>, <code>setTime</code>, …</td><td><code>set_media</code>, <code>set_script</code>, …</td><td><code>SetMedia</code>, <code>SetScript</code>, …</td><td><code>setMedia</code>, <code>setScript</code>, …</td></tr>
 <tr><td>Move a range</td><td><code>setRange(player?, output, axis, min, max)</code></td><td><code>set_range(..)?</code></td><td><code>SetRange(..)</code></td><td><code>setRange(..)</code></td></tr>
+<tr><td>Local network peer</td><td><code>announce(a, { lan: true })</code></td><td><code>Announcer::builder(a).lan(true).start()</code></td><td><code>FunlinkPeer.Announce(a, options: new AnnounceOptions { Lan = true })</code></td><td><code>Funlink.announcer(a).lan(true).start()</code></td></tr>
+<tr><td>Local network hub</td><td><code>lan: true</code>, <code>queryHosts</code>, <code>hub.search()</code></td><td><code>.lan(true)</code>, <code>.query_hosts(..)</code>, <code>hub.search()</code></td><td><code>Lan</code>, <code>QueryHosts</code>, <code>hub.Search()</code></td><td><code>withLan(true)</code>, <code>withQueryHosts(..)</code>, <code>hub.search()</code></td></tr>
+<tr><td>Network address of a peer</td><td><code>peer.address</code></td><td><code>peer.address</code></td><td><code>peer.Address</code></td><td><code>peer.address()</code></td></tr>
 <tr><td>Custom protocol</td><td><code>customProtocol(v, n)</code></td><td><code>Protocol::custom(v, n)?</code></td><td><code>Protocol.Custom(v, n)</code></td><td><code>Protocol.custom(v, n)</code></td></tr>
 <tr><td>Error</td><td><code>FunlinkError</code> (<code>.code</code>)</td><td><code>funlink::Error</code> (<code>.code()</code>)</td><td><code>FunlinkException</code> (<code>.Code</code>)</td><td><code>FunlinkException</code> (<code>.code()</code>)</td></tr>
 </tbody>
 </table>
 </div>
 <h2 id="typescript"><a class="header" href="#typescript">TypeScript</a></h2>
-<pre><code class="language-ts">announce(announcement: Announcement, options?: { onHubs?(hubs: HubStatus[]): void }): Announcer
+<pre><code class="language-ts">announce(announcement: Announcement, options?: { onHubs?(hubs: HubStatus[]): void; lan?: boolean }): Announcer
 // Announcer: session, hubs, update(a), close(); AsyncDisposable
 
 startHub(options: {
@@ -1831,14 +2364,15 @@ startHub(options: {
   supports: Protocol[];
   onEvent(event: HubEvent): void;
   allowBrowsers?: boolean;
+  lan?: boolean; queryHosts?: string[];
 }): Promise&lt;Hub&gt;
-// Hub: info, port, peers, setState(peer, "available" | "connected" | "dismissed"), close(); AsyncDisposable
+// Hub: info, port, peers, search(), setState(peer, "available" | "connected" | "dismissed"), close(); AsyncDisposable
 
 type HubEvent =
   | { type: "found"; peer: Peer }
   | { type: "updated"; peer: Peer }
   | { type: "lost"; peer: Peer; reason: "bye" | "expired" | "restarted" };
-// Peer: id, session, name, version?, icon?, services, ext?, origin?, state, usable
+// Peer: id, session, name, version?, icon?, services, ext?, origin?, address?, state, usable
 </code></pre>
 <p><code>await using</code> works with both objects. Also exported: <code>REGISTERED_PROTOCOLS</code>, <code>DEFAULT_PORTS</code>, <code>isRegistered</code>.</p>
 <h2 id="rust"><a class="header" href="#rust">Rust</a></h2>
@@ -1848,12 +2382,14 @@ type HubEvent =
     .with_service(Service::new(p, e).feature(..)).ext(key, serde_json::Value)
 
 funlink::announce(a) -&gt; Result&lt;Announcer, Error&gt;
-Announcer::builder(a).on_hubs(|&amp;[HubStatus]| ..).port(p).start()
+Announcer::builder(a).on_hubs(|&amp;[HubStatus]| ..).lan(bool).port(p).start()
 // Announcer: session(), hubs(), update(a), close(); says bye on Drop
 
-Hub::builder(name).version(..).id(..).supports([..]).allow_browsers(bool).port(p)
+Hub::builder(name).version(..).id(..).supports([..]).allow_browsers(bool)
+    .lan(bool).query_hosts([IpAddr]).port(p)
     .start(|HubEvent| ..) -&gt; Result&lt;Hub, Error&gt;
-// Hub: info(), port(), peers(), set_state(&amp;peer, PeerState) -&gt; Option&lt;Peer&gt;; stops on Drop
+// Hub: info(), port(), peers(), search(), set_state(&amp;peer, PeerState) -&gt; Option&lt;Peer&gt;; stops on Drop
+// Peer::address: Option&lt;IpAddr&gt;, Some for local network peers
 
 enum HubEvent { Found(Peer), Updated(Peer), Lost { peer, reason: LostReason } }   // #[non_exhaustive]
 <span class="boring">}</span></code></pre>
@@ -1862,12 +2398,14 @@ enum HubEvent { Found(Peer), Updated(Peer), Lost { peer, reason: LostReason } } 
 <pre><code class="language-csharp">new Announcement(id, name, [new Service(protocol, endpoint) { Features = [..] }])
     { Version = .., Icon = .., Ext = new Dictionary&lt;string, JsonElement&gt; { .. } }
 
-FunlinkPeer.Announce(announcement, Action&lt;IReadOnlyList&lt;HubStatus&gt;&gt;? onHubs = null)
+FunlinkPeer.Announce(announcement, Action&lt;IReadOnlyList&lt;HubStatus&gt;&gt;? onHubs = null,
+    AnnounceOptions? options = null)   // new AnnounceOptions { Lan = true }
 // FunlinkPeer: Session, Hubs, Update(a); IAsyncDisposable
 
-await FunlinkHub.StartAsync(new HubOptions(name, supports) { Version = .., Id = .., AllowBrowsers = .. },
+await FunlinkHub.StartAsync(new HubOptions(name, supports) { Version = .., Id = .., AllowBrowsers = .., Lan = .., QueryHosts = [..] },
     Action&lt;HubEvent&gt; onEvent)
-// FunlinkHub: Info, Port, Peers, SetState(peer, PeerState) -&gt; Peer?; IAsyncDisposable
+// FunlinkHub: Info, Port, Peers, Search(), SetState(peer, PeerState) -&gt; Peer?; IAsyncDisposable
+// Peer.Address: IPAddress?, set for local network peers
 
 // Events: PeerFound(Peer), PeerUpdated(Peer), PeerLost(Peer, LostReason)
 </code></pre>
@@ -1877,11 +2415,14 @@ await FunlinkHub.StartAsync(new HubOptions(name, supports) { Version = .., Id = 
     .withVersion(..).withIcon(..).withServices(..).withExt(key, value)
 
 Funlink.announce(announcement[, Consumer&lt;List&lt;HubStatus&gt;&gt; onHubs]) -&gt; Announcer
+Funlink.announcer(announcement).onHubs(..).lan(true).start() -&gt; Announcer
 // Announcer: session(), hubs(), update(a), close(); AutoCloseable
 
-Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBrowsers(bool),
+Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBrowsers(bool)
+    .withLan(bool).withQueryHosts(InetAddress...),
     Consumer&lt;HubEvent&gt; onEvent) -&gt; Hub
-// Hub: info(), port(), peers(), setState(peer, PeerState) -&gt; Optional&lt;Peer&gt;, close(); AutoCloseable
+// Hub: info(), port(), peers(), search(), setState(peer, PeerState) -&gt; Optional&lt;Peer&gt;, close(); AutoCloseable
+// Peer.address(): Optional&lt;InetAddress&gt;, present for local network peers
 
 // sealed interface HubEvent: Found(peer), Updated(peer), Lost(peer, reason)
 </code></pre>
@@ -1937,7 +2478,7 @@ Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBro
 <pre><code class="language-sh">nix run nixpkgs#mdbook -- serve website --open
 </code></pre>
 <p>The specification pages include <code>SPEC.md</code> and <code>OFS-WS-EXTENDED.md</code> from the repository root, so edit those files directly.</p>
-<h2 id="license"><a class="header" href="#license">License</a></h2>
+<h2 id="license-2"><a class="header" href="#license-2">License</a></h2>
 <p>The libraries are LGPL-3.0-or-later: applications under any license may use them; changes to the libraries themselves stay under the LGPL.</p>
 
                     </main>

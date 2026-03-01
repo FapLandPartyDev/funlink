@@ -12,8 +12,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
-        <link rel="icon" href="../favicon-de23e50b.svg">
-        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="icon" href="../favicon-d0b80549.svg">
+        <link rel="shortcut icon" href="../favicon-d54a05cb.png">
         <link rel="stylesheet" href="../css/variables-8adf115d.css">
         <link rel="stylesheet" href="../css/general-e96d0476.css">
         <link rel="stylesheet" href="../css/chrome-d279d366.css">
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../theme/custom-f3a16b33.css">
+        <link rel="stylesheet" href="../theme/custom-5a2814af.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-e78eed9d.js";
+            window.path_to_searchindex_js = "../searchindex-216aa350.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-18bc0f3f.js"></script>
+        <script src="../toc-4dfcd43b.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -198,13 +198,16 @@
 <tr><td>Serve OFS (ofs-ws-extended)</td><td><code>await serveOfs(options)</code></td><td><code>OfsServer::builder(name).start(f)?</code></td><td><code>await OfsServer.StartAsync(options, f)</code></td><td><code>Ofs.serve(options, f)</code></td></tr>
 <tr><td>Feed it</td><td><code>setMedia</code>, <code>setScript</code>, <code>setPlaying</code>, <code>setTime</code>, …</td><td><code>set_media</code>, <code>set_script</code>, …</td><td><code>SetMedia</code>, <code>SetScript</code>, …</td><td><code>setMedia</code>, <code>setScript</code>, …</td></tr>
 <tr><td>Move a range</td><td><code>setRange(player?, output, axis, min, max)</code></td><td><code>set_range(..)?</code></td><td><code>SetRange(..)</code></td><td><code>setRange(..)</code></td></tr>
+<tr><td>Local network peer</td><td><code>announce(a, { lan: true })</code></td><td><code>Announcer::builder(a).lan(true).start()</code></td><td><code>FunlinkPeer.Announce(a, options: new AnnounceOptions { Lan = true })</code></td><td><code>Funlink.announcer(a).lan(true).start()</code></td></tr>
+<tr><td>Local network hub</td><td><code>lan: true</code>, <code>queryHosts</code>, <code>hub.search()</code></td><td><code>.lan(true)</code>, <code>.query_hosts(..)</code>, <code>hub.search()</code></td><td><code>Lan</code>, <code>QueryHosts</code>, <code>hub.Search()</code></td><td><code>withLan(true)</code>, <code>withQueryHosts(..)</code>, <code>hub.search()</code></td></tr>
+<tr><td>Network address of a peer</td><td><code>peer.address</code></td><td><code>peer.address</code></td><td><code>peer.Address</code></td><td><code>peer.address()</code></td></tr>
 <tr><td>Custom protocol</td><td><code>customProtocol(v, n)</code></td><td><code>Protocol::custom(v, n)?</code></td><td><code>Protocol.Custom(v, n)</code></td><td><code>Protocol.custom(v, n)</code></td></tr>
 <tr><td>Error</td><td><code>FunlinkError</code> (<code>.code</code>)</td><td><code>funlink::Error</code> (<code>.code()</code>)</td><td><code>FunlinkException</code> (<code>.Code</code>)</td><td><code>FunlinkException</code> (<code>.code()</code>)</td></tr>
 </tbody>
 </table>
 </div>
 <h2 id="typescript"><a class="header" href="#typescript">TypeScript</a></h2>
-<pre><code class="language-ts">announce(announcement: Announcement, options?: { onHubs?(hubs: HubStatus[]): void }): Announcer
+<pre><code class="language-ts">announce(announcement: Announcement, options?: { onHubs?(hubs: HubStatus[]): void; lan?: boolean }): Announcer
 // Announcer: session, hubs, update(a), close(); AsyncDisposable
 
 startHub(options: {
@@ -212,14 +215,15 @@ startHub(options: {
   supports: Protocol[];
   onEvent(event: HubEvent): void;
   allowBrowsers?: boolean;
+  lan?: boolean; queryHosts?: string[];
 }): Promise&lt;Hub&gt;
-// Hub: info, port, peers, setState(peer, "available" | "connected" | "dismissed"), close(); AsyncDisposable
+// Hub: info, port, peers, search(), setState(peer, "available" | "connected" | "dismissed"), close(); AsyncDisposable
 
 type HubEvent =
   | { type: "found"; peer: Peer }
   | { type: "updated"; peer: Peer }
   | { type: "lost"; peer: Peer; reason: "bye" | "expired" | "restarted" };
-// Peer: id, session, name, version?, icon?, services, ext?, origin?, state, usable
+// Peer: id, session, name, version?, icon?, services, ext?, origin?, address?, state, usable
 </code></pre>
 <p><code>await using</code> works with both objects. Also exported: <code>REGISTERED_PROTOCOLS</code>, <code>DEFAULT_PORTS</code>, <code>isRegistered</code>.</p>
 <h2 id="rust"><a class="header" href="#rust">Rust</a></h2>
@@ -229,12 +233,14 @@ type HubEvent =
     .with_service(Service::new(p, e).feature(..)).ext(key, serde_json::Value)
 
 funlink::announce(a) -&gt; Result&lt;Announcer, Error&gt;
-Announcer::builder(a).on_hubs(|&amp;[HubStatus]| ..).port(p).start()
+Announcer::builder(a).on_hubs(|&amp;[HubStatus]| ..).lan(bool).port(p).start()
 // Announcer: session(), hubs(), update(a), close(); says bye on Drop
 
-Hub::builder(name).version(..).id(..).supports([..]).allow_browsers(bool).port(p)
+Hub::builder(name).version(..).id(..).supports([..]).allow_browsers(bool)
+    .lan(bool).query_hosts([IpAddr]).port(p)
     .start(|HubEvent| ..) -&gt; Result&lt;Hub, Error&gt;
-// Hub: info(), port(), peers(), set_state(&amp;peer, PeerState) -&gt; Option&lt;Peer&gt;; stops on Drop
+// Hub: info(), port(), peers(), search(), set_state(&amp;peer, PeerState) -&gt; Option&lt;Peer&gt;; stops on Drop
+// Peer::address: Option&lt;IpAddr&gt;, Some for local network peers
 
 enum HubEvent { Found(Peer), Updated(Peer), Lost { peer, reason: LostReason } }   // #[non_exhaustive]
 <span class="boring">}</span></code></pre>
@@ -243,12 +249,14 @@ enum HubEvent { Found(Peer), Updated(Peer), Lost { peer, reason: LostReason } } 
 <pre><code class="language-csharp">new Announcement(id, name, [new Service(protocol, endpoint) { Features = [..] }])
     { Version = .., Icon = .., Ext = new Dictionary&lt;string, JsonElement&gt; { .. } }
 
-FunlinkPeer.Announce(announcement, Action&lt;IReadOnlyList&lt;HubStatus&gt;&gt;? onHubs = null)
+FunlinkPeer.Announce(announcement, Action&lt;IReadOnlyList&lt;HubStatus&gt;&gt;? onHubs = null,
+    AnnounceOptions? options = null)   // new AnnounceOptions { Lan = true }
 // FunlinkPeer: Session, Hubs, Update(a); IAsyncDisposable
 
-await FunlinkHub.StartAsync(new HubOptions(name, supports) { Version = .., Id = .., AllowBrowsers = .. },
+await FunlinkHub.StartAsync(new HubOptions(name, supports) { Version = .., Id = .., AllowBrowsers = .., Lan = .., QueryHosts = [..] },
     Action&lt;HubEvent&gt; onEvent)
-// FunlinkHub: Info, Port, Peers, SetState(peer, PeerState) -&gt; Peer?; IAsyncDisposable
+// FunlinkHub: Info, Port, Peers, Search(), SetState(peer, PeerState) -&gt; Peer?; IAsyncDisposable
+// Peer.Address: IPAddress?, set for local network peers
 
 // Events: PeerFound(Peer), PeerUpdated(Peer), PeerLost(Peer, LostReason)
 </code></pre>
@@ -258,11 +266,14 @@ await FunlinkHub.StartAsync(new HubOptions(name, supports) { Version = .., Id = 
     .withVersion(..).withIcon(..).withServices(..).withExt(key, value)
 
 Funlink.announce(announcement[, Consumer&lt;List&lt;HubStatus&gt;&gt; onHubs]) -&gt; Announcer
+Funlink.announcer(announcement).onHubs(..).lan(true).start() -&gt; Announcer
 // Announcer: session(), hubs(), update(a), close(); AutoCloseable
 
-Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBrowsers(bool),
+Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBrowsers(bool)
+    .withLan(bool).withQueryHosts(InetAddress...),
     Consumer&lt;HubEvent&gt; onEvent) -&gt; Hub
-// Hub: info(), port(), peers(), setState(peer, PeerState) -&gt; Optional&lt;Peer&gt;, close(); AutoCloseable
+// Hub: info(), port(), peers(), search(), setState(peer, PeerState) -&gt; Optional&lt;Peer&gt;, close(); AutoCloseable
+// Peer.address(): Optional&lt;InetAddress&gt;, present for local network peers
 
 // sealed interface HubEvent: Found(peer), Updated(peer), Lost(peer, reason)
 </code></pre>

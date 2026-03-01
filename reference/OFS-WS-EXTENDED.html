@@ -12,8 +12,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
-        <link rel="icon" href="../favicon-de23e50b.svg">
-        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="icon" href="../favicon-d0b80549.svg">
+        <link rel="shortcut icon" href="../favicon-d54a05cb.png">
         <link rel="stylesheet" href="../css/variables-8adf115d.css">
         <link rel="stylesheet" href="../css/general-e96d0476.css">
         <link rel="stylesheet" href="../css/chrome-d279d366.css">
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../theme/custom-f3a16b33.css">
+        <link rel="stylesheet" href="../theme/custom-5a2814af.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-e78eed9d.js";
+            window.path_to_searchindex_js = "../searchindex-216aa350.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-18bc0f3f.js"></script>
+        <script src="../toc-4dfcd43b.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -249,7 +249,7 @@ hub that supports one of the two names MUST support both. Other apps use
 <code>ofs-ws-extended</code>.</p>
 <h2 id="handshake"><a class="header" href="#handshake">Handshake</a></h2>
 <p>Right after connecting, a player that implements the extension sends:</p>
-<pre><code class="language-json">{ "type": "command", "name": "device_hello", "data": { "protocol": 1, "application": "RustyFunPlayer", "version": "0.2.0" } }
+<pre><code class="language-json">{ "type": "command", "name": "device_hello", "data": { "protocol": 1, "application": "RustyFunPlayer", "version": "0.1.0" } }
 </code></pre>
 <p>An app that implements it answers:</p>
 <pre><code class="language-json">{ "type": "event", "name": "device_hello", "data": { "protocol": 1, "application": "FapLand", "version": "0.6.32" } }
@@ -349,27 +349,6 @@ other users.</li>
 <li>New fields may be added within version 1. Incompatible changes raise
 <code>protocol</code>.</li>
 </ul>
-<h2 id="earlier-names"><a class="header" href="#earlier-names">Earlier names</a></h2>
-<p>FapLand and RustyFunPlayer used FapLand-specific names before this
-specification. Implementations MAY accept them so older releases keep
-working:</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Name</th><th>Earlier names</th></tr>
-</thead>
-<tbody>
-<tr><td><code>device_hello</code> command</td><td><code>rfp_hello</code>, <code>mfp_hello</code></td></tr>
-<tr><td><code>device_hello</code> event</td><td><code>fapland_hello</code></td></tr>
-<tr><td><code>device_state</code></td><td><code>rfp_state</code>, <code>mfp_state</code></td></tr>
-<tr><td><code>device_set_range</code></td><td><code>fapland_set_range</code></td></tr>
-<tr><td>Funlink protocol <code>ofs-ws-extended</code> or <code>ofs-ws-fapland</code></td><td><code>ofs-ws</code> with the feature <code>fapland-native</code></td></tr>
-</tbody>
-</table>
-</div>
-<p>A peer that answers with an earlier name expects the earlier names for the
-rest of the session. A player that sends both hellos MUST use the new names
-once it receives <code>device_hello</code>.</p>
 
                     </main>
 

@@ -12,8 +12,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
-        <link rel="icon" href="favicon-de23e50b.svg">
-        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="icon" href="favicon-d0b80549.svg">
+        <link rel="shortcut icon" href="favicon-d54a05cb.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
         <link rel="stylesheet" href="css/general-e96d0476.css">
         <link rel="stylesheet" href="css/chrome-d279d366.css">
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/custom-f3a16b33.css">
+        <link rel="stylesheet" href="theme/custom-5a2814af.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-e78eed9d.js";
+            window.path_to_searchindex_js = "searchindex-216aa350.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-18bc0f3f.js"></script>
+        <script src="toc-4dfcd43b.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -187,26 +187,30 @@
 <p>Install the library from the <a href="https://github.com/FapLandPartyDev/funlink/releases">GitHub release</a> or from git; <a href="install.html">Install</a> has the steps for C# and Java.</p>
 <div class="tabs" data-group="lang">
 <div class="tab" data-tab="ts" data-label="TypeScript">
-<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
+<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz
 </code></pre>
 </div>
 
 <div class="tab" data-tab="rust" data-label="Rust">
-<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
+<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.0
 </code></pre>
 </div>
 
 <div class="tab" data-tab="cs" data-label="C#">
-<p>Put <code>Funlink.0.1.1.nupkg</code> in a local package source (<a href="install.html">how</a>), then:</p>
-<pre><code class="language-sh">dotnet add package Funlink --version 0.1.1
+<p>Put <code>Funlink.0.1.0.nupkg</code> in a local package source (<a href="install.html">how</a>), then:</p>
+<pre><code class="language-sh">dotnet add package Funlink --version 0.1.0
 </code></pre>
 </div>
 
 <div class="tab" data-tab="java" data-label="Java">
-<pre><code class="language-kotlin">// Gradle, with funlink-0.1.1.jar in libs/
-implementation(files("libs/funlink-0.1.1.jar"))
+<pre><code class="language-kotlin">// Gradle, with funlink-0.1.0.jar in libs/
+implementation(files("libs/funlink-0.1.0.jar"))
 </code></pre>
 <p>For Maven, install the jar and pom into your local repository first (<a href="install.html">how</a>).</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>Download <code>funlink-godot-0.1.0.zip</code> from the release and unpack it into your project, so that <code>addons/funlink/</code> sits next to <code>project.godot</code>. Godot 4.2 or later; no plugin needs enabling. Godot .NET projects can use the C# library instead.</p>
 </div>
 
 </div>
@@ -265,6 +269,22 @@ try (var funlink = Funlink.announce(announcement)) {
 </code></pre>
 </div>
 
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript"># In an autoload, or any node that lives as long as the game.
+var funlink := FunlinkPeer.new()
+
+func _ready() -&gt; void:
+	funlink.app_id = "my-game"               # fixed name of your game
+	funlink.app_name = "My Game"
+	funlink.app_version = "1.0.0"
+	funlink.services = [{"protocol": "ofs-ws", "endpoint": "ws://127.0.0.1:8080/ofs"}]
+	add_child(funlink)                       # starts announcing
+
+# The node says bye when it leaves the tree or the window closes.
+</code></pre>
+<p>You can also add a <strong>FunlinkPeer</strong> node in the editor and fill in its properties in the inspector.</p>
+</div>
+
 </div>
 
 <p>That is all. A running RustyFunPlayer now shows a <strong>My Player</strong> card: <em>1.0.0 is running. Connect to follow its playback?</em></p>
@@ -315,6 +335,12 @@ try (var funlink = Funlink.announce(announcement)) {
 </code></pre>
 </div>
 
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript">funlink.services.append({"protocol": "buttplug-ws", "endpoint": "ws://127.0.0.1:12345"})
+funlink.update()
+</code></pre>
+</div>
+
 </div>
 
 <p>Stop announcing (close or dispose) when you no longer offer any service. Hubs forget an app 15 seconds after its last announcement anyway, so a crash cleans itself up.</p>
@@ -358,6 +384,14 @@ try (var funlink = Funlink.announce(announcement)) {
 </code></pre>
 </div>
 
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript">funlink.hubs_changed.connect(func(hubs: Array) -&gt; void:
+	for hub in hubs:
+		if hub.state == "connected":
+			$Status.text = "Connected to " + hub.hub.name)
+</code></pre>
+</div>
+
 </div>
 
 <div class="table-wrapper">
@@ -373,7 +407,7 @@ try (var funlink = Funlink.announce(announcement)) {
 </tbody>
 </table>
 </div>
-<p>Next: <a href="protocols.html">choose the right protocol</a>, then <a href="testing.html">test it</a>.</p>
+<p>Next: <a href="protocols.html">choose the right protocol</a>, <a href="testing.html">test it</a> and <a href="badges.html">add the badge</a> to your app’s page.</p>
 
                     </main>
 
