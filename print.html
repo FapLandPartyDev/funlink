@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-d41beca5.js";
+            window.path_to_searchindex_js = "searchindex-e78eed9d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d7c9e9ca.js"></script>
+        <script src="toc-18bc0f3f.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -228,16 +228,17 @@
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Language</th><th>Install</th><th>Runtime dependencies</th></tr>
+<tr><th>Language</th><th><a href="#install">Install</a></th><th>Runtime dependencies</th></tr>
 </thead>
 <tbody>
-<tr><td>TypeScript / JavaScript</td><td><code>npm install funlink</code></td><td>none (Node.js 20+, Electron)</td></tr>
-<tr><td>Rust</td><td><code>cargo add funlink</code></td><td><code>serde</code>, <code>serde_json</code>, <code>getrandom</code></td></tr>
-<tr><td>C# / .NET</td><td><code>dotnet add package Funlink</code></td><td>none (.NET 8+, AOT friendly)</td></tr>
-<tr><td>Java</td><td><code>io.github.faplandpartydev:funlink</code></td><td>none (Java 17+)</td></tr>
+<tr><td>TypeScript / JavaScript</td><td><code>funlink-0.1.1.tgz</code> from the release</td><td>none (Node.js 20+, Electron)</td></tr>
+<tr><td>Rust</td><td>git dependency on tag <code>v0.1.1</code></td><td><code>serde</code>, <code>serde_json</code>, <code>getrandom</code></td></tr>
+<tr><td>C# / .NET</td><td><code>Funlink.0.1.1.nupkg</code> from the release</td><td>none (.NET 8+, AOT friendly)</td></tr>
+<tr><td>Java</td><td><code>funlink-0.1.1.jar</code> from the release</td><td>none (Java 17+)</td></tr>
 </tbody>
 </table>
 </div>
+<p>The libraries are not on public package registries: they install from the <a href="https://github.com/FapLandPartyDev/funlink/releases">GitHub release</a> or from git.</p>
 <p>Any other language works too: the protocol is one HTTP POST of a JSON object every 5 seconds. See <a href="#without-a-library">Without a library</a>.</p>
 <h2 id="who-uses-it"><a class="header" href="#who-uses-it">Who uses it</a></h2>
 <ul>
@@ -246,36 +247,91 @@
 </ul>
 <p>The libraries are free software under LGPL-3.0-or-later and can be used by applications under any license. Status: v1 draft; the name and port range are provisional.</p>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="install"><a class="header" href="#install">Install</a></h1>
+<p>The libraries are not on npm, crates.io, NuGet or Maven Central. Install them from a <a href="https://github.com/FapLandPartyDev/funlink/releases">GitHub release</a> or straight from the repository. Every release lists the files with their SHA-256 checksums in <code>SHA256SUMS</code>.</p>
+<p>Replace <code>0.1.1</code> with the <a href="https://github.com/FapLandPartyDev/funlink/releases/latest">latest release</a>.</p>
+<div class="tabs" data-group="lang">
+<div class="tab" data-tab="ts" data-label="TypeScript">
+<p>npm installs the release tarball from its URL and records the URL in <code>package.json</code> and the lock file:</p>
+<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
+</code></pre>
+<p>To build without network access, download <code>funlink-0.1.1.tgz</code> into your project and run <code>npm install ./funlink-0.1.1.tgz</code>.</p>
+</div>
+
+<div class="tab" data-tab="rust" data-label="Rust">
+<p>Cargo finds the crate in the <code>rust</code> directory of the repository:</p>
+<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
+</code></pre>
+<p>or in <code>Cargo.toml</code>:</p>
+<pre><code class="language-toml">[dependencies]
+funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.1" }
+</code></pre>
+<p><code>Cargo.lock</code> pins the exact commit.</p>
+</div>
+
+<div class="tab" data-tab="cs" data-label="C#">
+<p>Download <code>Funlink.0.1.1.nupkg</code> from the release into a <code>packages</code> directory next to your solution, then add a <code>nuget.config</code> beside it so every restore finds the package:</p>
+<pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;configuration&gt;
+  &lt;packageSources&gt;
+    &lt;add key="funlink" value="packages" /&gt;
+  &lt;/packageSources&gt;
+&lt;/configuration&gt;
+</code></pre>
+<pre><code class="language-sh">dotnet add package Funlink --version 0.1.1
+</code></pre>
+<p>nuget.org stays available for your other packages.</p>
+</div>
+
+<div class="tab" data-tab="java" data-label="Java">
+<p><strong>Maven:</strong> download the jars and the pom from the release and install them into your local repository:</p>
+<pre><code class="language-sh">mvn install:install-file -Dfile=funlink-0.1.1.jar -DpomFile=funlink-0.1.1.pom \
+  -Dsources=funlink-0.1.1-sources.jar -Djavadoc=funlink-0.1.1-javadoc.jar
+</code></pre>
+<p>then depend on it as usual:</p>
+<pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;io.github.faplandpartydev&lt;/groupId&gt;
+  &lt;artifactId&gt;funlink&lt;/artifactId&gt;
+  &lt;version&gt;0.1.1&lt;/version&gt;
+&lt;/dependency&gt;
+</code></pre>
+<p><strong>Gradle:</strong> put <code>funlink-0.1.1.jar</code> in <code>libs/</code>:</p>
+<pre><code class="language-kotlin">dependencies {
+    implementation(files("libs/funlink-0.1.1.jar"))
+}
+</code></pre>
+<p>The library has no dependencies, so the jar is all you need. On a build server, keep the jar in your repository or in your own Maven repository.</p>
+</div>
+
+</div>
+
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="announce-your-app"><a class="header" href="#announce-your-app">Announce your app</a></h1>
 <p>Your app is a <strong>peer</strong> when it offers a service other apps can connect to. Announcing takes one call; the library repeats it every 5 seconds and says goodbye when you stop it.</p>
 <h2 id="1-install"><a class="header" href="#1-install">1. Install</a></h2>
+<p>Install the library from the <a href="https://github.com/FapLandPartyDev/funlink/releases">GitHub release</a> or from git; <a href="#install">Install</a> has the steps for C# and Java.</p>
 <div class="tabs" data-group="lang">
 <div class="tab" data-tab="ts" data-label="TypeScript">
-<pre><code class="language-sh">npm install funlink
+<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
 </code></pre>
 </div>
 
 <div class="tab" data-tab="rust" data-label="Rust">
-<pre><code class="language-sh">cargo add funlink
+<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
 </code></pre>
 </div>
 
 <div class="tab" data-tab="cs" data-label="C#">
-<pre><code class="language-sh">dotnet add package Funlink
+<p>Put <code>Funlink.0.1.1.nupkg</code> in a local package source (<a href="#install">how</a>), then:</p>
+<pre><code class="language-sh">dotnet add package Funlink --version 0.1.1
 </code></pre>
 </div>
 
 <div class="tab" data-tab="java" data-label="Java">
-<pre><code class="language-kotlin">// Gradle
-implementation("io.github.faplandpartydev:funlink:0.1.0")
+<pre><code class="language-kotlin">// Gradle, with funlink-0.1.1.jar in libs/
+implementation(files("libs/funlink-0.1.1.jar"))
 </code></pre>
-<pre><code class="language-xml">&lt;!-- Maven --&gt;
-&lt;dependency&gt;
-  &lt;groupId&gt;io.github.faplandpartydev&lt;/groupId&gt;
-  &lt;artifactId&gt;funlink&lt;/artifactId&gt;
-  &lt;version&gt;0.1.0&lt;/version&gt;
-&lt;/dependency&gt;
-</code></pre>
+<p>For Maven, install the jar and pom into your local repository first (<a href="#install">how</a>).</p>
 </div>
 
 </div>
@@ -1116,7 +1172,7 @@ const funlink = announce({
 <h1 id="electron-app"><a class="header" href="#electron-app">Electron app</a></h1>
 <p>Run Funlink in Electron’s <strong>main process</strong>: it needs Node’s HTTP server and runs while windows come and go. Talk to the renderer over IPC.</p>
 <p>This example is a device player such as FunSync Player: it drives devices through Buttplug and TCode over WebSocket, so it runs a hub for those two protocols and asks the user before connecting.</p>
-<pre><code class="language-ts">//   npm install funlink
+<pre><code class="language-ts">//   npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
 
 import { app, BrowserWindow, ipcMain } from "electron";
 import { startHub, type Peer } from "funlink";

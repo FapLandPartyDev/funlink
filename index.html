@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-d41beca5.js";
+            window.path_to_searchindex_js = "searchindex-e78eed9d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d7c9e9ca.js"></script>
+        <script src="toc-18bc0f3f.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -229,16 +229,17 @@
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Language</th><th>Install</th><th>Runtime dependencies</th></tr>
+<tr><th>Language</th><th><a href="install.html">Install</a></th><th>Runtime dependencies</th></tr>
 </thead>
 <tbody>
-<tr><td>TypeScript / JavaScript</td><td><code>npm install funlink</code></td><td>none (Node.js 20+, Electron)</td></tr>
-<tr><td>Rust</td><td><code>cargo add funlink</code></td><td><code>serde</code>, <code>serde_json</code>, <code>getrandom</code></td></tr>
-<tr><td>C# / .NET</td><td><code>dotnet add package Funlink</code></td><td>none (.NET 8+, AOT friendly)</td></tr>
-<tr><td>Java</td><td><code>io.github.faplandpartydev:funlink</code></td><td>none (Java 17+)</td></tr>
+<tr><td>TypeScript / JavaScript</td><td><code>funlink-0.1.1.tgz</code> from the release</td><td>none (Node.js 20+, Electron)</td></tr>
+<tr><td>Rust</td><td>git dependency on tag <code>v0.1.1</code></td><td><code>serde</code>, <code>serde_json</code>, <code>getrandom</code></td></tr>
+<tr><td>C# / .NET</td><td><code>Funlink.0.1.1.nupkg</code> from the release</td><td>none (.NET 8+, AOT friendly)</td></tr>
+<tr><td>Java</td><td><code>funlink-0.1.1.jar</code> from the release</td><td>none (Java 17+)</td></tr>
 </tbody>
 </table>
 </div>
+<p>The libraries are not on public package registries: they install from the <a href="https://github.com/FapLandPartyDev/funlink/releases">GitHub release</a> or from git.</p>
 <p>Any other language works too: the protocol is one HTTP POST of a JSON object every 5 seconds. See <a href="guides/raw-http.html">Without a library</a>.</p>
 <h2 id="who-uses-it"><a class="header" href="#who-uses-it">Who uses it</a></h2>
 <ul>
@@ -252,7 +253,7 @@
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
 
-                            <a rel="next prefetch" href="announce.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="install.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -263,7 +264,7 @@
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
 
-                    <a rel="next prefetch" href="announce.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="install.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>

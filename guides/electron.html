@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-d41beca5.js";
+            window.path_to_searchindex_js = "../searchindex-e78eed9d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-d7c9e9ca.js"></script>
+        <script src="../toc-18bc0f3f.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -184,7 +184,7 @@
                         <h1 id="electron-app"><a class="header" href="#electron-app">Electron app</a></h1>
 <p>Run Funlink in Electron’s <strong>main process</strong>: it needs Node’s HTTP server and runs while windows come and go. Talk to the renderer over IPC.</p>
 <p>This example is a device player such as FunSync Player: it drives devices through Buttplug and TCode over WebSocket, so it runs a hub for those two protocols and asks the user before connecting.</p>
-<pre><code class="language-ts">//   npm install funlink
+<pre><code class="language-ts">//   npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
 
 import { app, BrowserWindow, ipcMain } from "electron";
 import { startHub, type Peer } from "funlink";

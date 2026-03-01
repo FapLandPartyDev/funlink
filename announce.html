@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-d41beca5.js";
+            window.path_to_searchindex_js = "searchindex-e78eed9d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d7c9e9ca.js"></script>
+        <script src="toc-18bc0f3f.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -184,33 +184,29 @@
                         <h1 id="announce-your-app"><a class="header" href="#announce-your-app">Announce your app</a></h1>
 <p>Your app is a <strong>peer</strong> when it offers a service other apps can connect to. Announcing takes one call; the library repeats it every 5 seconds and says goodbye when you stop it.</p>
 <h2 id="1-install"><a class="header" href="#1-install">1. Install</a></h2>
+<p>Install the library from the <a href="https://github.com/FapLandPartyDev/funlink/releases">GitHub release</a> or from git; <a href="install.html">Install</a> has the steps for C# and Java.</p>
 <div class="tabs" data-group="lang">
 <div class="tab" data-tab="ts" data-label="TypeScript">
-<pre><code class="language-sh">npm install funlink
+<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
 </code></pre>
 </div>
 
 <div class="tab" data-tab="rust" data-label="Rust">
-<pre><code class="language-sh">cargo add funlink
+<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
 </code></pre>
 </div>
 
 <div class="tab" data-tab="cs" data-label="C#">
-<pre><code class="language-sh">dotnet add package Funlink
+<p>Put <code>Funlink.0.1.1.nupkg</code> in a local package source (<a href="install.html">how</a>), then:</p>
+<pre><code class="language-sh">dotnet add package Funlink --version 0.1.1
 </code></pre>
 </div>
 
 <div class="tab" data-tab="java" data-label="Java">
-<pre><code class="language-kotlin">// Gradle
-implementation("io.github.faplandpartydev:funlink:0.1.0")
+<pre><code class="language-kotlin">// Gradle, with funlink-0.1.1.jar in libs/
+implementation(files("libs/funlink-0.1.1.jar"))
 </code></pre>
-<pre><code class="language-xml">&lt;!-- Maven --&gt;
-&lt;dependency&gt;
-  &lt;groupId&gt;io.github.faplandpartydev&lt;/groupId&gt;
-  &lt;artifactId&gt;funlink&lt;/artifactId&gt;
-  &lt;version&gt;0.1.0&lt;/version&gt;
-&lt;/dependency&gt;
-</code></pre>
+<p>For Maven, install the jar and pom into your local repository first (<a href="install.html">how</a>).</p>
 </div>
 
 </div>
@@ -383,7 +379,7 @@ try (var funlink = Funlink.announce(announcement)) {
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="index.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="install.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -397,7 +393,7 @@ try (var funlink = Funlink.announce(announcement)) {
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="index.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="install.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
