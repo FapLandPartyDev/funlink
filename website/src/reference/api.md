@@ -1,6 +1,6 @@
 # Library API
 
-The four libraries share one design: **`announce`** for peers, **start a hub** for hubs, typed **protocols**, and an **error** with a spec error code. The table maps the names; details follow per language. Doc comments in each package carry the full API.
+The four full libraries share one design: **`announce`** for peers, **start a hub** for hubs, typed **protocols**, and an **error** with a spec error code. The table maps the names; details follow per language. Doc comments in each package carry the full API.
 
 | Concept | TypeScript | Rust | C# | Java |
 | --- | --- | --- | --- | --- |
@@ -18,6 +18,8 @@ The four libraries share one design: **`announce`** for peers, **start a hub** f
 | Network address of a peer | `peer.address` | `peer.address` | `peer.Address` | `peer.address()` |
 | Custom protocol | `customProtocol(v, n)` | `Protocol::custom(v, n)?` | `Protocol.Custom(v, n)` | `Protocol.custom(v, n)` |
 | Error | `FunlinkError` (`.code`) | `funlink::Error` (`.code()`) | `FunlinkException` (`.Code`) | `FunlinkException` (`.code()`) |
+
+The [C library](#c-and-arduino) and the [Godot add-on](#godot) are peers only; they have sections of their own below.
 
 ## TypeScript
 
@@ -105,9 +107,49 @@ Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBro
 
 Java 17+, JPMS module `io.github.faplandpartydev.funlink`. Callbacks run on background threads, one at a time; exceptions go to the thread's uncaught exception handler.
 
+## C and Arduino
+
+A peer for the local network only, without `malloc`, for ESP32, ESP8266, Pico W and POSIX systems. See its [README](https://github.com/FapLandPartyDev/funlink/tree/main/c) for the platform callbacks.
+
+```cpp
+// Arduino
+Funlink funlink;
+funlink.addService(protocol, port[, path, features, scheme]);
+funlink.setExt(json);
+funlink.begin(id, name[, version, transports]) -> bool   // FUNLINK_TRANSPORT_ALL, _BEACON or _MDNS
+funlink.loop();  funlink.end();
+funlink.connectedHub() -> const char*;  funlink.hub() -> const funlink_hub*
+funlink.session();  funlink.lastError() -> funlink_err
+```
+
+```c
+/* C */
+funlink_peer_init(&peer, &platform);
+funlink_peer_configure(&peer, &record, now_ms) -> funlink_err
+funlink_peer_start(&peer, now_ms) -> funlink_err
+funlink_peer_on_datagram(&peer, socket, from_ip, from_port, data, length, now_ms);
+funlink_peer_poll(&peer, now_ms);
+funlink_peer_stop(&peer, now_ms);
+funlink_peer_session(&peer) -> const char*
+funlink_strerror(err) -> const char*
+```
+
+## Godot
+
+A GDScript node for Godot 4.2 or later that announces over loopback HTTP and, with `lan`, over the beacon. See [Godot game](../guides/godot.md).
+
+```gdscript
+FunlinkPeer.new()
+# Properties: app_id, app_name, app_version, services (Array of {protocol, endpoint, features?}),
+#   icon (Texture2D), ext (Dictionary), lan, lan_hosts, autostart
+# Methods: start() -> Error, update() -> Error, stop(), is_running()
+# Signal: hubs_changed(hubs: Array)  # each {hub, supported, state, address}
+# Read-only: session, hubs, last_error
+```
+
 ## OFS server
 
-All four: options `id`, `name`, `version`, port derived from `id` (`ofsPort` / `default_port` / `DefaultPortFor` / `defaultPort`; advanced override `manualPort`), `path` (`/ofs`), `announce` (on), `extended` (on); events connected, hello, devices, command, disconnected; `players`, `endpoint`, `port`, `hubs`. Bad numbers (NaN, infinity) and empty script names are rejected (TypeScript/Rust/Java: `invalid_argument` error; C#: `ArgumentException`). See [Send scripts to a device player](../guides/device-player.md).
+All four full libraries: options `id`, `name`, `version`, port derived from `id` (`ofsPort` / `default_port` / `DefaultPortFor` / `defaultPort`; advanced override `manualPort`), `path` (`/ofs`), `announce` (on), `extended` (on); events connected, hello, devices, command, disconnected; `players`, `endpoint`, `port`, `hubs`. Bad numbers (NaN, infinity) and empty script names are rejected (TypeScript/Rust/Java: `invalid_argument` error; C#: `ArgumentException`). See [Send scripts to a device player](../guides/device-player.md).
 
 ## Ports
 

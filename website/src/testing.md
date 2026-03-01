@@ -17,6 +17,14 @@ No card?
 | The announcement is rejected | Read the error body; see [Errors](reference/errors.md). The libraries reject invalid records before sending. |
 | You announce from a browser page | RustyFunPlayer refuses web pages. Announce from Node.js, Electron's main process or a native app. |
 
+## On the local network
+
+1. In RustyFunPlayer, turn on **Settings → Funlink → Find apps and devices on the local network**.
+2. Let the firewall of the computer running RustyFunPlayer accept UDP ports 37420 and 5353. On NixOS, set `programs.rustyfunplayer.funlinkLan.openFirewall = true`.
+3. Start your app or device on another machine of the same network. The card names its address.
+
+No card? **Settings → Doctor** shows whether RustyFunPlayer listens on the local network and how many apps and devices it hears. Wi-Fi access points with client isolation and guest networks drop multicast; enter the device's address under **Also ask these addresses** instead. `avahi-browse -rt _funlink._udp` lists peers that announce over DNS-SD.
+
 ## Without any hub
 
 Run a hub of your own in a test and check that it finds your app. Set `FUNLINK_PORT` so tests do not meet a real hub on 37420–37429:

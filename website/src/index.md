@@ -9,7 +9,7 @@
 </p>
 </div>
 
-Users of apps like FapLand, games with EDI mods or script editors normally have to type ports and URLs into their device player. With Funlink, your app tells every interested app on the machine *"I am running and offer this service"*. A **hub**, such as [RustyFunPlayer](https://faplandpartydev.github.io/RustyFunPlayer/), shows a card: **FapLand is running. Connect?** One click, and it connects using the protocol you already speak.
+Users of apps like FapLand, games with EDI mods or script editors normally have to type ports and URLs into their device player. With Funlink, your app tells every interested app on the machine, and optionally on the [local network](lan.md), *"I am running and offer this service"*. A **hub**, such as [RustyFunPlayer](https://faplandpartydev.github.io/RustyFunPlayer/), shows a card: **FapLand is running. Connect?** One click, and it connects using the protocol you already speak.
 
 <div class="flow">Your app (peer)                          Device player (hub)
   announce every 5 s  ── HTTP POST ──▶  127.0.0.1:37420–37429
@@ -39,7 +39,7 @@ The documentation was generated with AI assistance and has been thoroughly proof
 
 ## Libraries
 
-Four small libraries implement both roles, validate everything and handle timers, rate limits, expiry and goodbyes. All speak the same wire format and are tested against each other. The C library and the Godot add-on are peers only.
+Four libraries implement both roles, validate everything and handle timers, rate limits, expiry and goodbyes. All speak the same wire format and are tested against each other. The C library and the Godot add-on are peers only.
 
 | Language | [Install](install.md) | Runtime dependencies |
 | --- | --- | --- |
@@ -57,5 +57,6 @@ Any other language works too: the protocol is one HTTP POST of a JSON object eve
 
 - **RustyFunPlayer** is a hub. It offers OFS, FapLand, EDI games, mpv, VLC, MPC, Intiface and TCode serial devices.
 - **FapLand** announces its OFS bridge with [ofs-ws-extended](reference/OFS-WS-EXTENDED.md).
+- **Wi-Fi TCode devices** can announce themselves with the [C library](guides/wifi-device.md), and **Godot games** with the [Godot add-on](guides/godot.md).
 
 The libraries are free software under LGPL-3.0-or-later and can be used by applications under any license. Status: v1 draft; the name and port range are provisional.

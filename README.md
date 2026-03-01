@@ -38,8 +38,9 @@ the built packages and their `SHA256SUMS`; the
 each step.
 
 None of them has dependencies beyond the standard library, except `serde`,
-`serde_json` and `getrandom` in Rust. All four speak the same wire format and
-were tested against each other.
+`serde_json` and `getrandom` in Rust. All of them speak the same wire format
+and were tested against each other; the C library and the Godot add-on are
+peers only.
 
 ## Example: an Electron player
 

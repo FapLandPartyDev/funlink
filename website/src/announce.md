@@ -4,7 +4,7 @@ Your app is a **peer** when it offers a service other apps can connect to. Annou
 
 ## 1. Install
 
-Install the library from the [GitHub release](https://github.com/FapLandPartyDev/funlink/releases) or from git; [Install](install.md) has the steps for C# and Java.
+Install the library from the [GitHub release](https://github.com/FapLandPartyDev/funlink/releases) or from git; [Install](install.md) has the steps for C#, Java and Godot. For a microcontroller, see [Announce a Wi-Fi device](guides/wifi-device.md).
 
 <div class="tabs" data-group="lang">
 <div class="tab" data-tab="ts" data-label="TypeScript">
