@@ -73,6 +73,16 @@ try (var ofs = Ofs.serve(OfsOptions.of("My Game").withId("my-game").withVersion(
 ```
 
 </div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+The OFS server is not part of the C library: microcontrollers are the devices, not the player.
+
+</div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+The OFS server is not part of the Godot add-on. A Godot .NET game can use the C# library's `OfsServer`; a GDScript game can serve the [OFS WebSocket API](#serve-the-ofs-websocket-api) itself with `WebSocketPeer` and announce it with the add-on.
+
+</div>
 </div>
 
 | Option | Default | Meaning |
@@ -156,6 +166,16 @@ ofs.clearScripts();
 ```
 
 </div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+The OFS server is not part of the C library: microcontrollers are the devices, not the player.
+
+</div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+The OFS server is not part of the Godot add-on. A Godot .NET game can use the C# library's `OfsServer`; a GDScript game can serve the [OFS WebSocket API](#serve-the-ofs-websocket-api) itself with `WebSocketPeer` and announce it with the add-on.
+
+</div>
 </div>
 
 Name multi-axis scripts like files: `round.funscript` (stroke), `round.twist.funscript`, `round.roll.funscript`, … The player maps them to its axes.
@@ -193,6 +213,16 @@ ofs.SetRange(null, "serial:0", "L0", 0.1, 0.9);         // null = every extended
 ```java
 ofs.setRange("serial:0", "L0", 0.1, 0.9);              // or setRange(playerId, …)
 ```
+
+</div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+The OFS server is not part of the C library: microcontrollers are the devices, not the player.
+
+</div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+The OFS server is not part of the Godot add-on. A Godot .NET game can use the C# library's `OfsServer`; a GDScript game can serve the [OFS WebSocket API](#serve-the-ofs-websocket-api) itself with `WebSocketPeer` and announce it with the add-on.
 
 </div>
 </div>
@@ -263,6 +293,16 @@ try (var live = ofs.liveScript("game.funscript")) {
     }
 }
 ```
+
+</div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+The OFS server is not part of the C library: microcontrollers are the devices, not the player.
+
+</div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+The OFS server is not part of the Godot add-on. A Godot .NET game can use the C# library's `OfsServer`; a GDScript game can serve the [OFS WebSocket API](#serve-the-ofs-websocket-api) itself with `WebSocketPeer` and announce it with the add-on.
 
 </div>
 </div>

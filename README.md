@@ -28,7 +28,7 @@ implement both roles:
 | Rust | `cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.0` | [rust](rust) |
 | C# / .NET 8+ | `Funlink.0.1.0.nupkg` from the release, as a local package source | [csharp](csharp) |
 | Java 17+ | `funlink-0.1.0.jar` and its pom from the release | [java](java) |
-| C99 / Arduino (ESP32, ESP8266, Pico W), peer on the local network only | the `c` folder as an Arduino library | [c](c) |
+| C99 / Arduino (ESP32, ESP8266, Pico W), peer on the local network only | `Funlink-arduino-0.1.0.zip` from the release, as an Arduino or PlatformIO library | [c](c) |
 | Godot 4.2+ (GDScript), peer only | `funlink-godot-0.1.0.zip` from the release, unpacked into the project | [godot](godot) |
 
 The libraries are not published to npm, crates.io, NuGet or Maven Central.

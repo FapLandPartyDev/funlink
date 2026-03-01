@@ -63,6 +63,17 @@ try (var funlink = Funlink.announcer(Announcement.of("my-player", "My Player",
 ```
 
 </div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+The C library always announces on the local network, over the beacon and DNS-SD:
+
+```cpp
+funlink.addService("tcode-udp", 8000);
+funlink.begin("sr6-a41c", "SR6", "1.0.0");                            // both transports
+funlink.begin("sr6-a41c", "SR6", "1.0.0", FUNLINK_TRANSPORT_BEACON);  // beacon only, e.g. to keep ESPmDNS
+```
+
+</div>
 <div class="tab" data-tab="godot" data-label="Godot">
 
 ```gdscript
@@ -132,6 +143,16 @@ try (var hub = Funlink.hub(options, event -> { /* peer().address() is present fo
     hub.search();
 }
 ```
+
+</div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+The C library is a peer only: hubs run on a computer. Use one of the four libraries there.
+
+</div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+The Godot add-on is a peer only. A Godot .NET project can use the C# library, which also runs hubs.
 
 </div>
 </div>

@@ -76,6 +76,30 @@ Funlink.announce(Announcement.of("castle-of-temptation", "Castle of Temptation",
 ```
 
 </div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+EDI games run on the computer and announce over loopback, which the C library does not do. Use one of the other libraries, the Godot add-on, or [plain HTTP](raw-http.md).
+
+</div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+```gdscript
+var funlink := FunlinkPeer.new()
+
+func _ready() -> void:
+	var executable := OS.get_executable_path()
+	var root := executable.get_base_dir()
+	funlink.app_id = "castle-of-temptation"
+	funlink.app_name = "Castle of Temptation"
+	funlink.services = [{"protocol": "edi", "endpoint": "http://127.0.0.1:5000/"}]
+	funlink.ext = {"org.rustyfunplayer.edi": {
+		"root": root, "executable": executable, "config": root.path_join("Edi/EdiConfig.json")}}
+	add_child(funlink)
+```
+
+Under Wine or Proton, `OS.get_executable_path()` returns a Windows path; translate it first.
+
+</div>
 </div>
 
 Unity games can do this from a BepInEx plugin; any HTTP client works, see [Without a library](raw-http.md).

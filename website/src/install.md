@@ -84,6 +84,30 @@ dependencies {
 The library has no dependencies, so the jar is all you need. On a build server, keep the jar in your repository or in your own Maven repository.
 
 </div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+Download `Funlink-arduino-0.1.0.zip` from the release. It holds the `Funlink` Arduino library for ESP32, ESP8266, Raspberry Pi Pico W and other boards whose `WiFiUDP` has `beginMulticast()`.
+
+**Arduino IDE:** **Sketch → Include Library → Add .ZIP Library**, then pick the zip.
+
+**arduino-cli:**
+
+```sh
+arduino-cli config set library.enable_unsafe_install true
+arduino-cli lib install --zip-path Funlink-arduino-0.1.0.zip
+```
+
+**PlatformIO:** in `platformio.ini`:
+
+```ini
+lib_deps = https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/Funlink-arduino-0.1.0.zip
+```
+
+**Other C projects:** add `src/funlink_core.c`, `src/funlink_json.c` and `src/funlink_dns.c` from the zip to your build and include `funlink_core.h`. The library needs no `malloc`; you supply sending, a random number and the device's address as callbacks.
+
+The library is under the LGPL-3.0-or-later with a linking exception, so firmware may link it statically.
+
+</div>
 <div class="tab" data-tab="godot" data-label="Godot">
 
 Download `funlink-godot-0.1.0.zip` from the release and unpack it into your project folder:

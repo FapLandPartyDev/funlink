@@ -22,6 +22,13 @@ for ESP32, ESP8266, Raspberry Pi Pico W and other boards whose `WiFiUDP` has
 
 ## Install
 
+Every [release](https://github.com/FapLandPartyDev/funlink/releases) carries
+`Funlink-arduino-<version>.zip`: add it in the Arduino IDE with
+*Sketch > Include Library > Add .ZIP Library*, install it with
+`arduino-cli lib install --zip-path`, or put its URL in PlatformIO's `lib_deps`.
+
+From a checkout instead:
+
 **Arduino IDE.** Make a zip whose top folder is named `Funlink`, then use
 *Sketch > Include Library > Add .ZIP Library*:
 

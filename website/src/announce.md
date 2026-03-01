@@ -40,6 +40,11 @@ implementation(files("libs/funlink-0.1.0.jar"))
 For Maven, install the jar and pom into your local repository first ([how](install.md)).
 
 </div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+Download `Funlink-arduino-0.1.0.zip` from the release and add it with **Sketch → Include Library → Add .ZIP Library**, or list it in PlatformIO's `lib_deps` ([how](install.md)).
+
+</div>
 <div class="tab" data-tab="godot" data-label="Godot">
 
 Download `funlink-godot-0.1.0.zip` from the release and unpack it into your project, so that `addons/funlink/` sits next to `project.godot`. Godot 4.2 or later; no plugin needs enabling. Godot .NET projects can use the C# library instead.
@@ -106,6 +111,29 @@ try (var funlink = Funlink.announce(announcement)) {
     // Run your app. close() says goodbye to every hub.
 }
 ```
+
+</div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+```cpp
+#include <Funlink.h>
+
+Funlink funlink;
+
+void setup() {
+  // Connect to Wi-Fi first.
+  funlink.addService("tcode-udp", 8000);          // udp://0.0.0.0:8000
+  if (!funlink.begin("sr6-a41c", "SR6", "1.0.0")) {
+    Serial.println(funlink_strerror(funlink.lastError()));
+  }
+}
+
+void loop() {
+  funlink.loop();                                 // call it often
+}
+```
+
+A board has no hub on its own loopback, so the C library announces on the [local network](lan.md): give the port your device listens on, and hubs use the address the announcement came from. [Announce a Wi-Fi device](guides/wifi-device.md) has a whole sketch.
 
 </div>
 <div class="tab" data-tab="godot" data-label="Godot">
@@ -183,6 +211,15 @@ funlink.update(Announcement.of("my-player", "My Player",
 ```
 
 </div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+```cpp
+funlink.addService("ofs-ws", 8080, "/ofs");   // announced at once while running
+```
+
+In plain C, call `funlink_peer_configure(&peer, &record, now)` with the new record; a running peer announces it at once.
+
+</div>
 <div class="tab" data-tab="godot" data-label="Godot">
 
 ```gdscript
@@ -241,6 +278,20 @@ try (var funlink = Funlink.announce(announcement,
     // ...
 }
 ```
+
+</div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+```cpp
+void loop() {
+  funlink.loop();
+  if (const char *hub = funlink.connectedHub()) {
+    Serial.printf("Connected to %s\n", hub);
+  }
+}
+```
+
+`funlink.hub()` returns the most relevant hub with its name, ID, address and state.
 
 </div>
 <div class="tab" data-tab="godot" data-label="Godot">

@@ -74,6 +74,16 @@ try (var hub = Funlink.hub(
 ```
 
 </div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+The C library is a peer only: hubs run on a computer. Use one of the four libraries there.
+
+</div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+The Godot add-on is a peer only. A Godot .NET project can use the C# library, which also runs hubs.
+
+</div>
 </div>
 
 Callbacks run on a background thread (Rust, C#, Java) or the event loop (TypeScript). Hand work to your UI thread as usual.
@@ -142,6 +152,16 @@ if (accepted) {
     hub.setState(peer, PeerState.DISMISSED);
 }
 ```
+
+</div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+The C library is a peer only: hubs run on a computer. Use one of the four libraries there.
+
+</div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+The Godot add-on is a peer only. A Godot .NET project can use the C# library, which also runs hubs.
 
 </div>
 </div>

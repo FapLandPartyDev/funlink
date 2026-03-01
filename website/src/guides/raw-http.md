@@ -104,6 +104,80 @@ IEnumerator Announce()
 ```
 
 </div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+```c
+/* POSIX: announce once to every Funlink port. Call it every 5 seconds. */
+#include <arpa/inet.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <unistd.h>
+
+static const char *BODY =
+    "{\"id\":\"my-tool\",\"session\":\"abcd1234\",\"name\":\"My Tool\","
+    "\"services\":[{\"protocol\":\"ofs-ws\",\"endpoint\":\"ws://127.0.0.1:8080/ofs\"}]}";
+
+void funlink_announce(void) {
+  for (int port = 37420; port <= 37429; port++) {
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd < 0) continue;
+    struct timeval timeout = {1, 0};
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout);
+    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof timeout);
+    struct sockaddr_in hub = {.sin_family = AF_INET, .sin_port = htons((uint16_t)port)};
+    hub.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (connect(fd, (struct sockaddr *)&hub, sizeof hub) == 0) {
+      char request[1024];
+      int length = snprintf(request, sizeof request,
+                            "POST /funlink/v1/announce HTTP/1.1\r\nHost: 127.0.0.1:%d\r\n"
+                            "Content-Type: application/json\r\nContent-Length: %zu\r\n"
+                            "Connection: close\r\n\r\n%s",
+                            port, strlen(BODY), BODY);
+      send(fd, request, (size_t)length, 0);
+      char reply[512];
+      recv(fd, reply, sizeof reply, 0); /* the hub's answer, if you want it */
+    }
+    close(fd);
+  }
+}
+```
+
+For a Wi-Fi device, use the [C library](wifi-device.md) instead: it announces on the local network.
+
+</div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+```gdscript
+# Without the add-on: one HTTPRequest per port, every 5 seconds.
+extends Node
+
+var body := JSON.stringify({"id": "my-game", "session": "abcd1234", "name": "My Game",
+	"services": [{"protocol": "ofs-ws", "endpoint": "ws://127.0.0.1:8080/ofs"}]})
+
+func _ready() -> void:
+	var timer := Timer.new()
+	timer.wait_time = 5.0
+	timer.timeout.connect(_announce)
+	add_child(timer)
+	timer.start()
+	_announce()
+
+func _announce() -> void:
+	for port in range(37420, 37430):
+		var request := HTTPRequest.new()
+		request.timeout = 1.0
+		add_child(request)
+		request.request_completed.connect(func(_result, _code, _headers, _body): request.queue_free())
+		if request.request("http://127.0.0.1:%d/funlink/v1/announce" % port,
+				["Content-Type: application/json"], HTTPClient.METHOD_POST, body) != OK:
+			request.queue_free()
+```
+
+The [Godot add-on](godot.md) does this for you, with a random session, the bye and the local network.
+
+</div>
 </div>
 
 Keep the rules in mind when you write the record by hand: field limits are in the [record table](../reference/SPEC.md#record), and endpoints must be on a loopback host. A hub answers `400 invalid_announce` with a message that names the broken field.

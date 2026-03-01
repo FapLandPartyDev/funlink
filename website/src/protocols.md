@@ -55,6 +55,21 @@ var sync = Protocol.custom("acme", "sync-ws");   // x-acme-sync-ws
 ```
 
 </div>
+<div class="tab" data-tab="c" data-label="C / Arduino">
+
+```cpp
+// x-acme-sync-ws at ws://0.0.0.0:9000/sync; unregistered protocols name their scheme.
+funlink.addService("x-acme-sync-ws", 9000, "/sync", nullptr, "ws");
+```
+
+</div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+```gdscript
+funlink.services = [{"protocol": "x-acme-sync-ws", "endpoint": "ws://127.0.0.1:9000/sync"}]
+```
+
+</div>
 </div>
 
 Want a name registered? Open an issue with a short description and a link to the protocol's documentation.
