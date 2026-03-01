@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-5cad4935.js";
+            window.path_to_searchindex_js = "searchindex-216d7521.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-4dfcd43b.js"></script>
+        <script src="toc-549a2210.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -183,28 +183,29 @@
                     <main>
                         <h1 id="install"><a class="header" href="#install">Install</a></h1>
 <p>The libraries are not on npm, crates.io, NuGet or Maven Central. Install them from a <a href="https://github.com/FapLandPartyDev/funlink/releases">GitHub release</a> or straight from the repository. Every release lists the files with their SHA-256 checksums in <code>SHA256SUMS</code>.</p>
-<p>Replace <code>0.1.0</code> with the <a href="https://github.com/FapLandPartyDev/funlink/releases/latest">latest release</a>.</p>
+<p>For MultiFunPlayer on Windows, <a href="guides/multifunplayer.html">install the plugin</a> directly. The ZIP includes the .NET library.</p>
+<p>Replace <code>0.1.1</code> with the <a href="https://github.com/FapLandPartyDev/funlink/releases/latest">latest release</a>.</p>
 <div class="tabs" data-group="lang">
 <div class="tab" data-tab="ts" data-label="TypeScript">
 <p>npm installs the release tarball from its URL and records the URL in <code>package.json</code> and the lock file:</p>
-<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz
+<pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
 </code></pre>
-<p>To build without network access, download <code>funlink-0.1.0.tgz</code> into your project and run <code>npm install ./funlink-0.1.0.tgz</code>.</p>
+<p>To build without network access, download <code>funlink-0.1.1.tgz</code> into your project and run <code>npm install ./funlink-0.1.1.tgz</code>.</p>
 </div>
 
 <div class="tab" data-tab="rust" data-label="Rust">
 <p>Cargo finds the crate in the <code>rust</code> directory of the repository:</p>
-<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.0
+<pre><code class="language-sh">cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
 </code></pre>
 <p>or in <code>Cargo.toml</code>:</p>
 <pre><code class="language-toml">[dependencies]
-funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.0" }
+funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.1" }
 </code></pre>
 <p><code>Cargo.lock</code> pins the exact commit.</p>
 </div>
 
 <div class="tab" data-tab="cs" data-label="C#">
-<p>Download <code>Funlink.0.1.0.nupkg</code> from the release into a <code>packages</code> directory next to your solution, then add a <code>nuget.config</code> beside it so every restore finds the package:</p>
+<p>Download <code>Funlink.0.1.1.nupkg</code> from the release into a <code>packages</code> directory next to your solution, then add a <code>nuget.config</code> beside it so every restore finds the package:</p>
 <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
 &lt;configuration&gt;
   &lt;packageSources&gt;
@@ -212,48 +213,48 @@ funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.0" }
   &lt;/packageSources&gt;
 &lt;/configuration&gt;
 </code></pre>
-<pre><code class="language-sh">dotnet add package Funlink --version 0.1.0
+<pre><code class="language-sh">dotnet add package Funlink --version 0.1.1
 </code></pre>
 <p>nuget.org stays available for your other packages.</p>
 </div>
 
 <div class="tab" data-tab="java" data-label="Java">
 <p><strong>Maven:</strong> download the jars and the pom from the release and install them into your local repository:</p>
-<pre><code class="language-sh">mvn install:install-file -Dfile=funlink-0.1.0.jar -DpomFile=funlink-0.1.0.pom \
-  -Dsources=funlink-0.1.0-sources.jar -Djavadoc=funlink-0.1.0-javadoc.jar
+<pre><code class="language-sh">mvn install:install-file -Dfile=funlink-0.1.1.jar -DpomFile=funlink-0.1.1.pom \
+  -Dsources=funlink-0.1.1-sources.jar -Djavadoc=funlink-0.1.1-javadoc.jar
 </code></pre>
 <p>then depend on it as usual:</p>
 <pre><code class="language-xml">&lt;dependency&gt;
   &lt;groupId&gt;io.github.faplandpartydev&lt;/groupId&gt;
   &lt;artifactId&gt;funlink&lt;/artifactId&gt;
-  &lt;version&gt;0.1.0&lt;/version&gt;
+  &lt;version&gt;0.1.1&lt;/version&gt;
 &lt;/dependency&gt;
 </code></pre>
-<p><strong>Gradle:</strong> put <code>funlink-0.1.0.jar</code> in <code>libs/</code>:</p>
+<p><strong>Gradle:</strong> put <code>funlink-0.1.1.jar</code> in <code>libs/</code>:</p>
 <pre><code class="language-kotlin">dependencies {
-    implementation(files("libs/funlink-0.1.0.jar"))
+    implementation(files("libs/funlink-0.1.1.jar"))
 }
 </code></pre>
 <p>The library has no dependencies, so the jar is all you need. On a build server, keep the jar in your repository or in your own Maven repository.</p>
 </div>
 
 <div class="tab" data-tab="c" data-label="C / Arduino">
-<p>Download <code>Funlink-arduino-0.1.0.zip</code> from the release. It holds the <code>Funlink</code> Arduino library for ESP32, ESP8266, Raspberry Pi Pico W and other boards whose <code>WiFiUDP</code> has <code>beginMulticast()</code>.</p>
+<p>Download <code>Funlink-arduino-0.1.1.zip</code> from the release. It holds the <code>Funlink</code> Arduino library for ESP32, ESP8266, Raspberry Pi Pico W and other boards whose <code>WiFiUDP</code> has <code>beginMulticast()</code>.</p>
 <p><strong>Arduino IDE:</strong> <strong>Sketch → Include Library → Add .ZIP Library</strong>, then pick the zip.</p>
 <p><strong>arduino-cli:</strong></p>
 <pre><code class="language-sh">arduino-cli config set library.enable_unsafe_install true
-arduino-cli lib install --zip-path Funlink-arduino-0.1.0.zip
+arduino-cli lib install --zip-path Funlink-arduino-0.1.1.zip
 </code></pre>
 <p><strong>PlatformIO:</strong> in <code>platformio.ini</code>:</p>
-<pre><code class="language-ini">lib_deps = https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/Funlink-arduino-0.1.0.zip
+<pre><code class="language-ini">lib_deps = https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/Funlink-arduino-0.1.1.zip
 </code></pre>
 <p><strong>Other C projects:</strong> add <code>src/funlink_core.c</code>, <code>src/funlink_json.c</code> and <code>src/funlink_dns.c</code> from the zip to your build and include <code>funlink_core.h</code>. The library needs no <code>malloc</code>; you supply sending, a random number and the device’s address as callbacks.</p>
 <p>The library is under the LGPL-3.0-or-later with a linking exception, so firmware may link it statically.</p>
 </div>
 
 <div class="tab" data-tab="godot" data-label="Godot">
-<p>Download <code>funlink-godot-0.1.0.zip</code> from the release and unpack it into your project folder:</p>
-<pre><code class="language-sh">unzip funlink-godot-0.1.0.zip -d my-game/
+<p>Download <code>funlink-godot-0.1.1.zip</code> from the release and unpack it into your project folder:</p>
+<pre><code class="language-sh">unzip funlink-godot-0.1.1.zip -d my-game/
 </code></pre>
 <p>It holds <code>addons/funlink/</code>, which must end up next to <code>project.godot</code>. The add-on is plain GDScript for Godot 4.2 or later, so it works in every export without building anything. It registers the <strong>FunlinkPeer</strong> node; enabling it under <strong>Project Settings &gt; Plugins</strong> is optional.</p>
 <p>Export notes:</p>
