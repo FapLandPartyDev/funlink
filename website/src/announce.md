@@ -10,31 +10,31 @@ Install the library from the [GitHub release](https://github.com/FapLandPartyDev
 <div class="tab" data-tab="ts" data-label="TypeScript">
 
 ```sh
-npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz
+npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
 ```
 
 </div>
 <div class="tab" data-tab="rust" data-label="Rust">
 
 ```sh
-cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.0
+cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
 ```
 
 </div>
 <div class="tab" data-tab="cs" data-label="C#">
 
-Put `Funlink.0.1.0.nupkg` in a local package source ([how](install.md)), then:
+Put `Funlink.0.1.1.nupkg` in a local package source ([how](install.md)), then:
 
 ```sh
-dotnet add package Funlink --version 0.1.0
+dotnet add package Funlink --version 0.1.1
 ```
 
 </div>
 <div class="tab" data-tab="java" data-label="Java">
 
 ```kotlin
-// Gradle, with funlink-0.1.0.jar in libs/
-implementation(files("libs/funlink-0.1.0.jar"))
+// Gradle, with funlink-0.1.1.jar in libs/
+implementation(files("libs/funlink-0.1.1.jar"))
 ```
 
 For Maven, install the jar and pom into your local repository first ([how](install.md)).
@@ -42,12 +42,12 @@ For Maven, install the jar and pom into your local repository first ([how](insta
 </div>
 <div class="tab" data-tab="c" data-label="C / Arduino">
 
-Download `Funlink-arduino-0.1.0.zip` from the release and add it with **Sketch → Include Library → Add .ZIP Library**, or list it in PlatformIO's `lib_deps` ([how](install.md)).
+Download `Funlink-arduino-0.1.1.zip` from the release and add it with **Sketch → Include Library → Add .ZIP Library**, or list it in PlatformIO's `lib_deps` ([how](install.md)).
 
 </div>
 <div class="tab" data-tab="godot" data-label="Godot">
 
-Download `funlink-godot-0.1.0.zip` from the release and unpack it into your project, so that `addons/funlink/` sits next to `project.godot`. Godot 4.2 or later; no plugin needs enabling. Godot .NET projects can use the C# library instead.
+Download `funlink-godot-0.1.1.zip` from the release and unpack it into your project, so that `addons/funlink/` sits next to `project.godot`. Godot 4.2 or later; no plugin needs enabling. Godot .NET projects can use the C# library instead.
 
 </div>
 </div>

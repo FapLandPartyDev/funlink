@@ -10,17 +10,17 @@ The library is not on Maven Central. Download the jars and the pom from the
 [release](https://github.com/FapLandPartyDev/funlink/releases).
 
 Maven: install them into your local repository, then depend on
-`io.github.faplandpartydev:funlink:0.1.0` as usual.
+`io.github.faplandpartydev:funlink:0.1.1` as usual.
 
 ```sh
-mvn install:install-file -Dfile=funlink-0.1.0.jar -DpomFile=funlink-0.1.0.pom \
-  -Dsources=funlink-0.1.0-sources.jar -Djavadoc=funlink-0.1.0-javadoc.jar
+mvn install:install-file -Dfile=funlink-0.1.1.jar -DpomFile=funlink-0.1.1.pom \
+  -Dsources=funlink-0.1.1-sources.jar -Djavadoc=funlink-0.1.1-javadoc.jar
 ```
 
 Gradle, with the jar in `libs/`:
 
 ```kotlin
-implementation(files("libs/funlink-0.1.0.jar"))
+implementation(files("libs/funlink-0.1.1.jar"))
 ```
 
 The JPMS module is `io.github.faplandpartydev.funlink`.

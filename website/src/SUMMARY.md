@@ -15,6 +15,7 @@
 # Guides
 
 - [Send scripts to a device player](guides/device-player.md)
+- [MultiFunPlayer plugin](guides/multifunplayer.md)
 - [Announce an EDI game](guides/edi.md)
 - [Announce a Wi-Fi device](guides/wifi-device.md)
 - [Godot game](guides/godot.md)

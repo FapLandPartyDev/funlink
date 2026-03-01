@@ -2,6 +2,8 @@
 
 Your app plays media with funscripts (a game, a video site wrapper, an editor) and you want devices to follow it, without writing device code. The library's **OFS server** does it in one call: it serves the OpenFunscripter WebSocket API, speaks [ofs-ws-extended](../reference/OFS-WS-EXTENDED.md) and announces itself over Funlink. RustyFunPlayer shows a **Connect** card, follows your playback and drives every device the user has, on every axis, with the user's limits.
 
+Windows users can connect with the [MultiFunPlayer plugin](multifunplayer.md). Its C# source shows the player side of the handshake.
+
 ## 1. Start the server
 
 <div class="tabs" data-group="lang">

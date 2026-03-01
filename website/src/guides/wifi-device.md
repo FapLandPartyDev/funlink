@@ -8,7 +8,7 @@ The C library does all of this for Arduino boards (ESP32, ESP8266, Pico W) and o
 
 ## With the C library
 
-Install `Funlink-arduino-0.1.0.zip` from the release ([how](../install.md)), then:
+Install `Funlink-arduino-0.1.1.zip` from the release ([how](../install.md)), then:
 
 <div class="tabs" data-group="lang">
 <div class="tab" data-tab="c" data-label="C / Arduino">

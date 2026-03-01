@@ -20,6 +20,8 @@ Funlink only does **discovery**. It never carries media, scripts or device comma
 
 The documentation was generated with AI assistance and has been thoroughly proofread, but errors or omissions may remain.
 
+Using MultiFunPlayer on Windows? [Install the plugin and connect PlayHound](guides/multifunplayer.md).
+
 ## Pick your role
 
 <div class="cards">
@@ -43,12 +45,12 @@ Four libraries implement both roles, validate everything and handle timers, rate
 
 | Language | [Install](install.md) | Runtime dependencies |
 | --- | --- | --- |
-| TypeScript / JavaScript | `funlink-0.1.0.tgz` from the release | none (Node.js 20+, Electron) |
-| Rust | git dependency on tag `v0.1.0` | `serde`, `serde_json`, `getrandom` |
-| C# / .NET | `Funlink.0.1.0.nupkg` from the release | none (.NET 8+, AOT friendly) |
-| Java | `funlink-0.1.0.jar` from the release | none (Java 17+) |
-| Godot (GDScript, peer only) | `funlink-godot-0.1.0.zip` from the release | none (Godot 4.2+) |
-| C / Arduino (local network peer only) | `Funlink-arduino-0.1.0.zip` from the release | none (C99, no `malloc`) |
+| TypeScript / JavaScript | `funlink-0.1.1.tgz` from the release | none (Node.js 20+, Electron) |
+| Rust | git dependency on tag `v0.1.1` | `serde`, `serde_json`, `getrandom` |
+| C# / .NET | `Funlink.0.1.1.nupkg` from the release | none (.NET 8+, AOT friendly) |
+| Java | `funlink-0.1.1.jar` from the release | none (Java 17+) |
+| Godot (GDScript, peer only) | `funlink-godot-0.1.1.zip` from the release | none (Godot 4.2+) |
+| C / Arduino (local network peer only) | `Funlink-arduino-0.1.1.zip` from the release | none (C99, no `malloc`) |
 
 The libraries are not on public package registries: they install from the [GitHub release](https://github.com/FapLandPartyDev/funlink/releases) or from git.
 

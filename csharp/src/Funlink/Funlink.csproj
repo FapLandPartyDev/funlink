@@ -13,7 +13,7 @@
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
 
     <PackageId>Funlink</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>Funlink contributors</Authors>
     <Description>Discover local apps and connect to them with Funlink v1, as a peer or a hub.</Description>
     <PackageLicenseExpression>LGPL-3.0-or-later</PackageLicenseExpression>

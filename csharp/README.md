@@ -2,14 +2,16 @@
 
 Discover local apps and connect to them with [Funlink v1](https://github.com/FapLandPartyDev/funlink/blob/main/SPEC.md), as a peer or a hub. No dependencies, trimming and AOT friendly.
 
-The package is not on nuget.org. Download `Funlink.0.1.0.nupkg` from the
+The package is not on nuget.org. Download `Funlink.0.1.1.nupkg` from the
 [release](https://github.com/FapLandPartyDev/funlink/releases) into a `packages`
 directory, add it as a source in a `nuget.config` next to your solution
 ([install guide](https://faplandpartydev.github.io/funlink/install.html)), then:
 
 ```sh
-dotnet add package Funlink --version 0.1.0
+dotnet add package Funlink --version 0.1.1
 ```
+
+The [MultiFunPlayer plugin](../examples/mfp-funlink/) is a complete Windows hub example with OFS playback, live scripts and device range controls.
 
 ## Peer: announce your app
 

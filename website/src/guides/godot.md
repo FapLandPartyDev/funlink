@@ -4,7 +4,7 @@ The Godot add-on announces a game to Funlink hubs such as RustyFunPlayer. It is 
 
 ## 1. Add the add-on
 
-Download `funlink-godot-0.1.0.zip` from the [release](https://github.com/FapLandPartyDev/funlink/releases) and unpack it so that `addons/funlink/` sits next to `project.godot`. Enabling it under **Project Settings > Plugins** is optional.
+Download `funlink-godot-0.1.1.zip` from the [release](https://github.com/FapLandPartyDev/funlink/releases) and unpack it so that `addons/funlink/` sits next to `project.godot`. Enabling it under **Project Settings > Plugins** is optional.
 
 ## 2. Announce
 

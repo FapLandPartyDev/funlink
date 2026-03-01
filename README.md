@@ -24,12 +24,12 @@ implement both roles:
 
 | Language | Install | Directory |
 | --- | --- | --- |
-| TypeScript / JavaScript (Node.js 20+, Electron) | `npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz` | [typescript](typescript) |
-| Rust | `cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.0` | [rust](rust) |
-| C# / .NET 8+ | `Funlink.0.1.0.nupkg` from the release, as a local package source | [csharp](csharp) |
-| Java 17+ | `funlink-0.1.0.jar` and its pom from the release | [java](java) |
-| C99 / Arduino (ESP32, ESP8266, Pico W), peer on the local network only | `Funlink-arduino-0.1.0.zip` from the release, as an Arduino or PlatformIO library | [c](c) |
-| Godot 4.2+ (GDScript), peer only | `funlink-godot-0.1.0.zip` from the release, unpacked into the project | [godot](godot) |
+| TypeScript / JavaScript (Node.js 20+, Electron) | `npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz` | [typescript](typescript) |
+| Rust | `cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1` | [rust](rust) |
+| C# / .NET 8+ | `Funlink.0.1.1.nupkg` from the release, as a local package source | [csharp](csharp) |
+| Java 17+ | `funlink-0.1.1.jar` and its pom from the release | [java](java) |
+| C99 / Arduino (ESP32, ESP8266, Pico W), peer on the local network only | `Funlink-arduino-0.1.1.zip` from the release, as an Arduino or PlatformIO library | [c](c) |
+| Godot 4.2+ (GDScript), peer only | `funlink-godot-0.1.1.zip` from the release, unpacked into the project | [godot](godot) |
 
 The libraries are not published to npm, crates.io, NuGet or Maven Central.
 Every [release](https://github.com/FapLandPartyDev/funlink/releases) carries
@@ -41,6 +41,10 @@ None of them has dependencies beyond the standard library, except `serde`,
 `serde_json` and `getrandom` in Rust. All of them speak the same wire format
 and were tested against each other; the C library and the Godot add-on are
 peers only.
+
+## Example: MultiFunPlayer for Windows
+
+[Install the plugin](https://faplandpartydev.github.io/funlink/guides/multifunplayer.html) to discover PlayHound, FapLand and other local OFS servers. The [C# example](examples/mfp-funlink/) shows how a hub connects, follows playback and exchanges device state and range edits over extended OFS.
 
 ## Example: an Electron player
 

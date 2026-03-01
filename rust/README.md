@@ -10,7 +10,7 @@ transport checks. It runs on plain threads and needs no async runtime.
 ## Install
 
 ```sh
-cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.0
+cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
 ```
 
 The crate is not on crates.io; Cargo takes it from the git tag.
