@@ -40,12 +40,14 @@ The documentation was generated with AI assistance and has been thoroughly proof
 
 Four small libraries implement both roles, validate everything and handle timers, rate limits, expiry and goodbyes. All speak the same wire format and are tested against each other.
 
-| Language | Install | Runtime dependencies |
+| Language | [Install](install.md) | Runtime dependencies |
 | --- | --- | --- |
-| TypeScript / JavaScript | `npm install funlink` | none (Node.js 20+, Electron) |
-| Rust | `cargo add funlink` | `serde`, `serde_json`, `getrandom` |
-| C# / .NET | `dotnet add package Funlink` | none (.NET 8+, AOT friendly) |
-| Java | `io.github.faplandpartydev:funlink` | none (Java 17+) |
+| TypeScript / JavaScript | `funlink-0.1.1.tgz` from the release | none (Node.js 20+, Electron) |
+| Rust | git dependency on tag `v0.1.1` | `serde`, `serde_json`, `getrandom` |
+| C# / .NET | `Funlink.0.1.1.nupkg` from the release | none (.NET 8+, AOT friendly) |
+| Java | `funlink-0.1.1.jar` from the release | none (Java 17+) |
+
+The libraries are not on public package registries: they install from the [GitHub release](https://github.com/FapLandPartyDev/funlink/releases) or from git.
 
 Any other language works too: the protocol is one HTTP POST of a JSON object every 5 seconds. See [Without a library](guides/raw-http.md).
 

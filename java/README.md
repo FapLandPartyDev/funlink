@@ -6,20 +6,21 @@
 Java 17+: tell other apps on this machine what your app offers, or find the
 apps that offer something you can use. No dependencies beyond the JDK.
 
-Maven:
+The library is not on Maven Central. Download the jars and the pom from the
+[release](https://github.com/FapLandPartyDev/funlink/releases).
 
-```xml
-<dependency>
-  <groupId>io.github.faplandpartydev</groupId>
-  <artifactId>funlink</artifactId>
-  <version>0.1.0</version>
-</dependency>
+Maven: install them into your local repository, then depend on
+`io.github.faplandpartydev:funlink:0.1.1` as usual.
+
+```sh
+mvn install:install-file -Dfile=funlink-0.1.1.jar -DpomFile=funlink-0.1.1.pom \
+  -Dsources=funlink-0.1.1-sources.jar -Djavadoc=funlink-0.1.1-javadoc.jar
 ```
 
-Gradle:
+Gradle, with the jar in `libs/`:
 
 ```kotlin
-implementation("io.github.faplandpartydev:funlink:0.1.0")
+implementation(files("libs/funlink-0.1.1.jar"))
 ```
 
 The JPMS module is `io.github.faplandpartydev.funlink`.

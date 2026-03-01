@@ -20,12 +20,18 @@ implement both roles:
   every announcement, tracks restarts and expiry, and rejects web pages and
   other users.
 
-| Language | Package | Directory |
+| Language | Install | Directory |
 | --- | --- | --- |
-| TypeScript / JavaScript (Node.js 20+, Electron) | [`funlink`](https://www.npmjs.com/package/funlink) on npm | [typescript](typescript) |
-| Rust | [`funlink`](https://crates.io/crates/funlink) on crates.io | [rust](rust) |
-| C# / .NET 8+ | [`Funlink`](https://www.nuget.org/packages/Funlink) on NuGet | [csharp](csharp) |
-| Java 17+ | `io.github.faplandpartydev:funlink` on Maven Central | [java](java) |
+| TypeScript / JavaScript (Node.js 20+, Electron) | `npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz` | [typescript](typescript) |
+| Rust | `cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1` | [rust](rust) |
+| C# / .NET 8+ | `Funlink.0.1.1.nupkg` from the release, as a local package source | [csharp](csharp) |
+| Java 17+ | `funlink-0.1.1.jar` and its pom from the release | [java](java) |
+
+The libraries are not published to npm, crates.io, NuGet or Maven Central.
+Every [release](https://github.com/FapLandPartyDev/funlink/releases) carries
+the built packages and their `SHA256SUMS`; the
+[install guide](https://faplandpartydev.github.io/funlink/install.html) shows
+each step.
 
 None of them has dependencies beyond the standard library, except `serde`,
 `serde_json` and `getrandom` in Rust. All four speak the same wire format and
@@ -110,26 +116,18 @@ their state, and your app can adjust their travel ranges. Announce
 Set `FUNLINK_PORT` to keep tests and experiments away from a hub that already
 runs on ports 37420 to 37429.
 
-## Publishing
+## Releases
 
-Pushing a tag such as `v0.1.0` runs [publish.yml](.github/workflows/publish.yml),
-which tests and publishes every package. Bump the version in
-`typescript/package.json`, `rust/Cargo.toml`, `csharp/src/Funlink/Funlink.csproj`
-and `java/pom.xml` first. The workflow needs these repository secrets:
+A release attaches the npm tarball, the NuGet package and the Maven jars with
+their pom, built from the tagged commit, plus `SHA256SUMS`. Rust users depend on
+the git tag. Bump the version in `typescript/package.json` (and its lock file),
+`rust/Cargo.toml`, `csharp/src/Funlink/Funlink.csproj` and `java/pom.xml`
+first, and the version in the install instructions.
 
-| Registry | Secrets |
-| --- | --- |
-| npm | `NPM_TOKEN` |
-| crates.io | `CARGO_REGISTRY_TOKEN` |
-| NuGet | `NUGET_API_KEY` |
-| Maven Central | `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE` |
-
-Maven Central only accepts the `io.github.faplandpartydev` group after the
-namespace is verified for the GitHub account.
-
-To publish by hand: `npm publish` in `typescript`, `cargo publish` in `rust`,
-`dotnet pack src/Funlink -c Release` followed by `dotnet nuget push` in
-`csharp`, and `mvn -P release deploy` in `java`.
+To build the packages by hand: `npm pack` in `typescript`,
+`dotnet pack src/Funlink -c Release` in `csharp`, and `mvn package` in `java`.
+[publish.yml](.github/workflows/publish.yml) can publish to the registries
+when started by hand, but is not used for releases.
 
 ## License
 

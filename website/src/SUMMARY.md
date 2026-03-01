@@ -4,6 +4,7 @@
 
 # Get started
 
+- [Install](install.md)
 - [Announce your app](announce.md)
 - [Find apps (build a hub)](hub.md)
 - [Choose a protocol](protocols.md)

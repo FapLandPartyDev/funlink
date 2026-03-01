@@ -10,8 +10,8 @@ create-missing = false
 
 [output.html]
 site-url = "/funlink/"
-default-theme = "navy"
-preferred-dark-theme = "navy"
+default-theme = "rust"
+preferred-dark-theme = "rust"
 git-repository-url = "https://github.com/FapLandPartyDev/funlink"
 edit-url-template = "https://github.com/FapLandPartyDev/funlink/edit/main/website/{path}"
 additional-css = ["theme/custom.css"]

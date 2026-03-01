@@ -1,13 +1,13 @@
 [package]
 name = "funlink"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.70"
 description = "Discover local apps and connect to them with Funlink v1, as a peer or a hub."
 license = "LGPL-3.0-or-later"
 authors = ["Funlink contributors"]
 repository = "https://github.com/FapLandPartyDev/funlink"
-documentation = "https://docs.rs/funlink"
+documentation = "https://faplandpartydev.github.io/funlink/"
 readme = "README.md"
 keywords = ["funlink", "discovery", "funscript", "tcode", "buttplug"]
 categories = ["network-programming"]

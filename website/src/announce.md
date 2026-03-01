@@ -4,43 +4,40 @@ Your app is a **peer** when it offers a service other apps can connect to. Annou
 
 ## 1. Install
 
+Install the library from the [GitHub release](https://github.com/FapLandPartyDev/funlink/releases) or from git; [Install](install.md) has the steps for C# and Java.
+
 <div class="tabs" data-group="lang">
 <div class="tab" data-tab="ts" data-label="TypeScript">
 
 ```sh
-npm install funlink
+npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
 ```
 
 </div>
 <div class="tab" data-tab="rust" data-label="Rust">
 
 ```sh
-cargo add funlink
+cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
 ```
 
 </div>
 <div class="tab" data-tab="cs" data-label="C#">
 
+Put `Funlink.0.1.1.nupkg` in a local package source ([how](install.md)), then:
+
 ```sh
-dotnet add package Funlink
+dotnet add package Funlink --version 0.1.1
 ```
 
 </div>
 <div class="tab" data-tab="java" data-label="Java">
 
 ```kotlin
-// Gradle
-implementation("io.github.faplandpartydev:funlink:0.1.0")
+// Gradle, with funlink-0.1.1.jar in libs/
+implementation(files("libs/funlink-0.1.1.jar"))
 ```
 
-```xml
-<!-- Maven -->
-<dependency>
-  <groupId>io.github.faplandpartydev</groupId>
-  <artifactId>funlink</artifactId>
-  <version>0.1.0</version>
-</dependency>
-```
+For Maven, install the jar and pom into your local repository first ([how](install.md)).
 
 </div>
 </div>

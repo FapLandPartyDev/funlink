@@ -5,8 +5,10 @@ Node.js 20+ and Electron: tell other apps on this machine what your app offers,
 or find the apps that offer something you can use. No dependencies.
 
 ```sh
-npm install funlink
+npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
 ```
+
+The package is not on the npm registry; see the [install guide](https://faplandpartydev.github.io/funlink/install.html).
 
 ## Announce your app
 
