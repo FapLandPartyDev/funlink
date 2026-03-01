@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-70a15ca2.js";
+            window.path_to_searchindex_js = "searchindex-5cad4935.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-4dfcd43b.js"></script>
@@ -248,6 +248,14 @@ await using var hub = await FunlinkHub.StartAsync(
 </code></pre>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The C library is a peer only: hubs run on a computer. Use one of the four libraries there.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The Godot add-on is a peer only. A Godot .NET project can use the C# library, which also runs hubs.</p>
+</div>
+
 </div>
 
 <p>Callbacks run on a background thread (Rust, C#, Java) or the event loop (TypeScript). Hand work to your UI thread as usual.</p>
@@ -312,6 +320,14 @@ else hub.SetState(peer, PeerState.Dismissed);
     hub.setState(peer, PeerState.DISMISSED);
 }
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The C library is a peer only: hubs run on a computer. Use one of the four libraries there.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The Godot add-on is a peer only. A Godot .NET project can use the C# library, which also runs hubs.</p>
 </div>
 
 </div>

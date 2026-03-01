@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-70a15ca2.js";
+            window.path_to_searchindex_js = "../searchindex-5cad4935.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4dfcd43b.js"></script>
@@ -276,6 +276,74 @@ IEnumerator Announce()
     }
 }
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<pre><code class="language-c">/* POSIX: announce once to every Funlink port. Call it every 5 seconds. */
+#include &lt;arpa/inet.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;sys/socket.h&gt;
+#include &lt;sys/time.h&gt;
+#include &lt;unistd.h&gt;
+
+static const char *BODY =
+    "{\"id\":\"my-tool\",\"session\":\"abcd1234\",\"name\":\"My Tool\","
+    "\"services\":[{\"protocol\":\"ofs-ws\",\"endpoint\":\"ws://127.0.0.1:8080/ofs\"}]}";
+
+void funlink_announce(void) {
+  for (int port = 37420; port &lt;= 37429; port++) {
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd &lt; 0) continue;
+    struct timeval timeout = {1, 0};
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &amp;timeout, sizeof timeout);
+    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &amp;timeout, sizeof timeout);
+    struct sockaddr_in hub = {.sin_family = AF_INET, .sin_port = htons((uint16_t)port)};
+    hub.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (connect(fd, (struct sockaddr *)&amp;hub, sizeof hub) == 0) {
+      char request[1024];
+      int length = snprintf(request, sizeof request,
+                            "POST /funlink/v1/announce HTTP/1.1\r\nHost: 127.0.0.1:%d\r\n"
+                            "Content-Type: application/json\r\nContent-Length: %zu\r\n"
+                            "Connection: close\r\n\r\n%s",
+                            port, strlen(BODY), BODY);
+      send(fd, request, (size_t)length, 0);
+      char reply[512];
+      recv(fd, reply, sizeof reply, 0); /* the hub's answer, if you want it */
+    }
+    close(fd);
+  }
+}
+</code></pre>
+<p>For a Wi-Fi device, use the <a href="wifi-device.html">C library</a> instead: it announces on the local network.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript"># Without the add-on: one HTTPRequest per port, every 5 seconds.
+extends Node
+
+var body := JSON.stringify({"id": "my-game", "session": "abcd1234", "name": "My Game",
+	"services": [{"protocol": "ofs-ws", "endpoint": "ws://127.0.0.1:8080/ofs"}]})
+
+func _ready() -&gt; void:
+	var timer := Timer.new()
+	timer.wait_time = 5.0
+	timer.timeout.connect(_announce)
+	add_child(timer)
+	timer.start()
+	_announce()
+
+func _announce() -&gt; void:
+	for port in range(37420, 37430):
+		var request := HTTPRequest.new()
+		request.timeout = 1.0
+		add_child(request)
+		request.request_completed.connect(func(_result, _code, _headers, _body): request.queue_free())
+		if request.request("http://127.0.0.1:%d/funlink/v1/announce" % port,
+				["Content-Type: application/json"], HTTPClient.METHOD_POST, body) != OK:
+			request.queue_free()
+</code></pre>
+<p>The <a href="godot.html">Godot add-on</a> does this for you, with a random session, the bye and the local network.</p>
 </div>
 
 </div>

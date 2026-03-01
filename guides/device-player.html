@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-70a15ca2.js";
+            window.path_to_searchindex_js = "../searchindex-5cad4935.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4dfcd43b.js"></script>
@@ -247,6 +247,14 @@ try (var ofs = Ofs.serve(OfsOptions.of("My Game").withId("my-game").withVersion(
 </code></pre>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The OFS server is not part of the C library: microcontrollers are the devices, not the player.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The OFS server is not part of the Godot add-on. A Godot .NET game can use the C# library’s <code>OfsServer</code>; a GDScript game can serve the <a href="#serve-the-ofs-websocket-api">OFS WebSocket API</a> itself with <code>WebSocketPeer</code> and announce it with the add-on.</p>
+</div>
+
 </div>
 
 <div class="table-wrapper">
@@ -324,6 +332,14 @@ ofs.clearScripts();
 </code></pre>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The OFS server is not part of the C library: microcontrollers are the devices, not the player.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The OFS server is not part of the Godot add-on. A Godot .NET game can use the C# library’s <code>OfsServer</code>; a GDScript game can serve the <a href="#serve-the-ofs-websocket-api">OFS WebSocket API</a> itself with <code>WebSocketPeer</code> and announce it with the add-on.</p>
+</div>
+
 </div>
 
 <p>Name multi-axis scripts like files: <code>round.funscript</code> (stroke), <code>round.twist.funscript</code>, <code>round.roll.funscript</code>, … The player maps them to its axes.</p>
@@ -351,6 +367,14 @@ ofs.clearScripts();
 <div class="tab" data-tab="java" data-label="Java">
 <pre><code class="language-java">ofs.setRange("serial:0", "L0", 0.1, 0.9);              // or setRange(playerId, …)
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The OFS server is not part of the C library: microcontrollers are the devices, not the player.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The OFS server is not part of the Godot add-on. A Godot .NET game can use the C# library’s <code>OfsServer</code>; a GDScript game can serve the <a href="#serve-the-ofs-websocket-api">OFS WebSocket API</a> itself with <code>WebSocketPeer</code> and announce it with the add-on.</p>
 </div>
 
 </div>
@@ -412,6 +436,14 @@ while (running)
     }
 }
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The OFS server is not part of the C library: microcontrollers are the devices, not the player.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The OFS server is not part of the Godot add-on. A Godot .NET game can use the C# library’s <code>OfsServer</code>; a GDScript game can serve the <a href="#serve-the-ofs-websocket-api">OFS WebSocket API</a> itself with <code>WebSocketPeer</code> and announce it with the add-on.</p>
 </div>
 
 </div>

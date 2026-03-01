@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-70a15ca2.js";
+            window.path_to_searchindex_js = "../searchindex-5cad4935.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4dfcd43b.js"></script>
@@ -251,6 +251,26 @@
         Service.of(Protocol.EDI, "http://127.0.0.1:5000/"))
     .withExt("org.rustyfunplayer.edi", Map.of("root", root, "executable", executable, "config", config)));
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>EDI games run on the computer and announce over loopback, which the C library does not do. Use one of the other libraries, the Godot add-on, or <a href="raw-http.html">plain HTTP</a>.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript">var funlink := FunlinkPeer.new()
+
+func _ready() -&gt; void:
+	var executable := OS.get_executable_path()
+	var root := executable.get_base_dir()
+	funlink.app_id = "castle-of-temptation"
+	funlink.app_name = "Castle of Temptation"
+	funlink.services = [{"protocol": "edi", "endpoint": "http://127.0.0.1:5000/"}]
+	funlink.ext = {"org.rustyfunplayer.edi": {
+		"root": root, "executable": executable, "config": root.path_join("Edi/EdiConfig.json")}}
+	add_child(funlink)
+</code></pre>
+<p>Under Wine or Proton, <code>OS.get_executable_path()</code> returns a Windows path; translate it first.</p>
 </div>
 
 </div>

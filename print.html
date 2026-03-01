@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-70a15ca2.js";
+            window.path_to_searchindex_js = "searchindex-5cad4935.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-4dfcd43b.js"></script>
@@ -237,6 +237,7 @@
 <tr><td>C# / .NET</td><td><code>Funlink.0.1.0.nupkg</code> from the release</td><td>none (.NET 8+, AOT friendly)</td></tr>
 <tr><td>Java</td><td><code>funlink-0.1.0.jar</code> from the release</td><td>none (Java 17+)</td></tr>
 <tr><td>Godot (GDScript, peer only)</td><td><code>funlink-godot-0.1.0.zip</code> from the release</td><td>none (Godot 4.2+)</td></tr>
+<tr><td>C / Arduino (local network peer only)</td><td><code>Funlink-arduino-0.1.0.zip</code> from the release</td><td>none (C99, no <code>malloc</code>)</td></tr>
 </tbody>
 </table>
 </div>
@@ -306,6 +307,20 @@ funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.0" }
 <p>The library has no dependencies, so the jar is all you need. On a build server, keep the jar in your repository or in your own Maven repository.</p>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>Download <code>Funlink-arduino-0.1.0.zip</code> from the release. It holds the <code>Funlink</code> Arduino library for ESP32, ESP8266, Raspberry Pi Pico W and other boards whose <code>WiFiUDP</code> has <code>beginMulticast()</code>.</p>
+<p><strong>Arduino IDE:</strong> <strong>Sketch → Include Library → Add .ZIP Library</strong>, then pick the zip.</p>
+<p><strong>arduino-cli:</strong></p>
+<pre><code class="language-sh">arduino-cli config set library.enable_unsafe_install true
+arduino-cli lib install --zip-path Funlink-arduino-0.1.0.zip
+</code></pre>
+<p><strong>PlatformIO:</strong> in <code>platformio.ini</code>:</p>
+<pre><code class="language-ini">lib_deps = https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/Funlink-arduino-0.1.0.zip
+</code></pre>
+<p><strong>Other C projects:</strong> add <code>src/funlink_core.c</code>, <code>src/funlink_json.c</code> and <code>src/funlink_dns.c</code> from the zip to your build and include <code>funlink_core.h</code>. The library needs no <code>malloc</code>; you supply sending, a random number and the device’s address as callbacks.</p>
+<p>The library is under the LGPL-3.0-or-later with a linking exception, so firmware may link it statically.</p>
+</div>
+
 <div class="tab" data-tab="godot" data-label="Godot">
 <p>Download <code>funlink-godot-0.1.0.zip</code> from the release and unpack it into your project folder:</p>
 <pre><code class="language-sh">unzip funlink-godot-0.1.0.zip -d my-game/
@@ -348,6 +363,10 @@ funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.0" }
 implementation(files("libs/funlink-0.1.0.jar"))
 </code></pre>
 <p>For Maven, install the jar and pom into your local repository first (<a href="#install">how</a>).</p>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>Download <code>Funlink-arduino-0.1.0.zip</code> from the release and add it with <strong>Sketch → Include Library → Add .ZIP Library</strong>, or list it in PlatformIO’s <code>lib_deps</code> (<a href="#install">how</a>).</p>
 </div>
 
 <div class="tab" data-tab="godot" data-label="Godot">
@@ -408,6 +427,26 @@ try (var funlink = Funlink.announce(announcement)) {
     // Run your app. close() says goodbye to every hub.
 }
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<pre><code class="language-cpp">#include &lt;Funlink.h&gt;
+
+Funlink funlink;
+
+void setup() {
+  // Connect to Wi-Fi first.
+  funlink.addService("tcode-udp", 8000);          // udp://0.0.0.0:8000
+  if (!funlink.begin("sr6-a41c", "SR6", "1.0.0")) {
+    Serial.println(funlink_strerror(funlink.lastError()));
+  }
+}
+
+void loop() {
+  funlink.loop();                                 // call it often
+}
+</code></pre>
+<p>A board has no hub on its own loopback, so the C library announces on the <a href="#local-network">local network</a>: give the port your device listens on, and hubs use the address the announcement came from. <a href="#announce-a-wi-fi-device">Announce a Wi-Fi device</a> has a whole sketch.</p>
 </div>
 
 <div class="tab" data-tab="godot" data-label="Godot">
@@ -476,6 +515,12 @@ func _ready() -&gt; void:
 </code></pre>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<pre><code class="language-cpp">funlink.addService("ofs-ws", 8080, "/ofs");   // announced at once while running
+</code></pre>
+<p>In plain C, call <code>funlink_peer_configure(&amp;peer, &amp;record, now)</code> with the new record; a running peer announces it at once.</p>
+</div>
+
 <div class="tab" data-tab="godot" data-label="Godot">
 <pre><code class="language-gdscript">funlink.services.append({"protocol": "buttplug-ws", "endpoint": "ws://127.0.0.1:12345"})
 funlink.update()
@@ -523,6 +568,17 @@ funlink.update()
     // ...
 }
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<pre><code class="language-cpp">void loop() {
+  funlink.loop();
+  if (const char *hub = funlink.connectedHub()) {
+    Serial.printf("Connected to %s\n", hub);
+  }
+}
+</code></pre>
+<p><code>funlink.hub()</code> returns the most relevant hub with its name, ID, address and state.</p>
 </div>
 
 <div class="tab" data-tab="godot" data-label="Godot">
@@ -617,6 +673,14 @@ await using var hub = await FunlinkHub.StartAsync(
 </code></pre>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The C library is a peer only: hubs run on a computer. Use one of the four libraries there.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The Godot add-on is a peer only. A Godot .NET project can use the C# library, which also runs hubs.</p>
+</div>
+
 </div>
 
 <p>Callbacks run on a background thread (Rust, C#, Java) or the event loop (TypeScript). Hand work to your UI thread as usual.</p>
@@ -683,6 +747,14 @@ else hub.SetState(peer, PeerState.Dismissed);
 </code></pre>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The C library is a peer only: hubs run on a computer. Use one of the four libraries there.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The Godot add-on is a peer only. A Godot .NET project can use the C# library, which also runs hubs.</p>
+</div>
+
 </div>
 
 <p>The peer sees the state in its next answer. <code>dismissed</code> lasts until the peer restarts; set <code>available</code> again when you disconnect.</p>
@@ -747,6 +819,17 @@ const sync = customProtocol("acme", "sync-ws");   // "x-acme-sync-ws"
 </code></pre>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<pre><code class="language-cpp">// x-acme-sync-ws at ws://0.0.0.0:9000/sync; unregistered protocols name their scheme.
+funlink.addService("x-acme-sync-ws", 9000, "/sync", nullptr, "ws");
+</code></pre>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript">funlink.services = [{"protocol": "x-acme-sync-ws", "endpoint": "ws://127.0.0.1:9000/sync"}]
+</code></pre>
+</div>
+
 </div>
 
 <p>Want a name registered? Open an issue with a short description and a link to the protocol’s documentation.</p>
@@ -802,6 +885,14 @@ let peer = Announcer::builder(
         Service.of(Protocol.OFS_WS, "ws://127.0.0.1:8080/ofs"))).lan(true).start()) {
     // Run your app.
 }
+</code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The C library always announces on the local network, over the beacon and DNS-SD:</p>
+<pre><code class="language-cpp">funlink.addService("tcode-udp", 8000);
+funlink.begin("sr6-a41c", "SR6", "1.0.0");                            // both transports
+funlink.begin("sr6-a41c", "SR6", "1.0.0", FUNLINK_TRANSPORT_BEACON);  // beacon only, e.g. to keep ESPmDNS
 </code></pre>
 </div>
 
@@ -862,6 +953,14 @@ try (var hub = Funlink.hub(options, event -&gt; { /* peer().address() is present
     hub.search();
 }
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The C library is a peer only: hubs run on a computer. Use one of the four libraries there.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The Godot add-on is a peer only. A Godot .NET project can use the C# library, which also runs hubs.</p>
 </div>
 
 </div>
@@ -1059,6 +1158,14 @@ try (var ofs = Ofs.serve(OfsOptions.of("My Game").withId("my-game").withVersion(
 </code></pre>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The OFS server is not part of the C library: microcontrollers are the devices, not the player.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The OFS server is not part of the Godot add-on. A Godot .NET game can use the C# library’s <code>OfsServer</code>; a GDScript game can serve the <a href="#serve-the-ofs-websocket-api">OFS WebSocket API</a> itself with <code>WebSocketPeer</code> and announce it with the add-on.</p>
+</div>
+
 </div>
 
 <div class="table-wrapper">
@@ -1136,6 +1243,14 @@ ofs.clearScripts();
 </code></pre>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The OFS server is not part of the C library: microcontrollers are the devices, not the player.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The OFS server is not part of the Godot add-on. A Godot .NET game can use the C# library’s <code>OfsServer</code>; a GDScript game can serve the <a href="#serve-the-ofs-websocket-api">OFS WebSocket API</a> itself with <code>WebSocketPeer</code> and announce it with the add-on.</p>
+</div>
+
 </div>
 
 <p>Name multi-axis scripts like files: <code>round.funscript</code> (stroke), <code>round.twist.funscript</code>, <code>round.roll.funscript</code>, … The player maps them to its axes.</p>
@@ -1163,6 +1278,14 @@ ofs.clearScripts();
 <div class="tab" data-tab="java" data-label="Java">
 <pre><code class="language-java">ofs.setRange("serial:0", "L0", 0.1, 0.9);              // or setRange(playerId, …)
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The OFS server is not part of the C library: microcontrollers are the devices, not the player.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The OFS server is not part of the Godot add-on. A Godot .NET game can use the C# library’s <code>OfsServer</code>; a GDScript game can serve the <a href="#serve-the-ofs-websocket-api">OFS WebSocket API</a> itself with <code>WebSocketPeer</code> and announce it with the add-on.</p>
 </div>
 
 </div>
@@ -1224,6 +1347,14 @@ while (running)
     }
 }
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The OFS server is not part of the C library: microcontrollers are the devices, not the player.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The OFS server is not part of the Godot add-on. A Godot .NET game can use the C# library’s <code>OfsServer</code>; a GDScript game can serve the <a href="#serve-the-ofs-websocket-api">OFS WebSocket API</a> itself with <code>WebSocketPeer</code> and announce it with the add-on.</p>
 </div>
 
 </div>
@@ -1408,6 +1539,26 @@ const funlink = announce({
 </code></pre>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>EDI games run on the computer and announce over loopback, which the C library does not do. Use one of the other libraries, the Godot add-on, or <a href="#without-a-library">plain HTTP</a>.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript">var funlink := FunlinkPeer.new()
+
+func _ready() -&gt; void:
+	var executable := OS.get_executable_path()
+	var root := executable.get_base_dir()
+	funlink.app_id = "castle-of-temptation"
+	funlink.app_name = "Castle of Temptation"
+	funlink.services = [{"protocol": "edi", "endpoint": "http://127.0.0.1:5000/"}]
+	funlink.ext = {"org.rustyfunplayer.edi": {
+		"root": root, "executable": executable, "config": root.path_join("Edi/EdiConfig.json")}}
+	add_child(funlink)
+</code></pre>
+<p>Under Wine or Proton, <code>OS.get_executable_path()</code> returns a Windows path; translate it first.</p>
+</div>
+
 </div>
 
 <p>Unity games can do this from a BepInEx plugin; any HTTP client works, see <a href="#without-a-library">Without a library</a>.</p>
@@ -1415,14 +1566,85 @@ const funlink = announce({
 <h1 id="announce-a-wi-fi-device"><a class="header" href="#announce-a-wi-fi-device">Announce a Wi-Fi device</a></h1>
 <p>A device on the local network, such as an ESP32 stroker that takes TCode over UDP, announces itself without a library: it sends the <a href="#beacon">beacon</a> and registers a <a href="#dns-sd">DNS-SD</a> service. A hub with local network discovery turned on, such as RustyFunPlayer, then offers to play on it.</p>
 <p>Hubs only listen on the local network when their user turned that on, and they always ask before they connect to a device there.</p>
-<p>The <a href="https://github.com/FapLandPartyDev/funlink/tree/main/c">C library</a> does all of this for Arduino boards (ESP32, ESP8266, Pico W) with fixed buffers and fuzzed parsers; this page shows what it sends, for firmware that cannot use it.</p>
-<h2 id="what-the-device-sends"><a class="header" href="#what-the-device-sends">What the device sends</a></h2>
+<p>The C library does all of this for Arduino boards (ESP32, ESP8266, Pico W) and other C firmware, with fixed buffers and fuzzed parsers. The rest of this page shows what it sends, for firmware that cannot use it.</p>
+<h2 id="with-the-c-library"><a class="header" href="#with-the-c-library">With the C library</a></h2>
+<p>Install <code>Funlink-arduino-0.1.0.zip</code> from the release (<a href="#install">how</a>), then:</p>
+<div class="tabs" data-group="lang">
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<pre><code class="language-cpp">#include &lt;Funlink.h&gt;
+
+const uint16_t TCODE_PORT = 8000;  // where the device takes TCode over UDP
+
+Funlink funlink;
+WiFiUDP tcode;
+char id[32];
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  WiFi.begin("your-network", "your-password");  // gitleaks:allow (placeholder)
+  while (WiFi.status() != WL_CONNECTED) delay(100);
+  WiFi.setSleep(false);  // ESP32: modem sleep misses multicast queries
+
+  // A stable id from the MAC address; the session changes at every boot by itself.
+  uint8_t mac[6];
+  WiFi.macAddress(mac);
+  snprintf(id, sizeof id, "sr6-%02x%02x%02x", mac[3], mac[4], mac[5]);
+
+  tcode.begin(TCODE_PORT);
+  funlink.addService("tcode-udp", TCODE_PORT);
+  if (!funlink.begin(id, "SR6", "1.0.0")) {
+    Serial.println(funlink_strerror(funlink.lastError()));
+  }
+}
+
+void loop() {
+  funlink.loop();
+  int size = tcode.parsePacket();
+  if (size &gt; 0) {
+    // ... read the TCode and drive the motors ...
+  }
+}
+</code></pre>
+<p>The zip’s <code>examples/TCodeUdpDevice</code> sketch also works on ESP8266 and reports the connected hub.</p>
+</div>
+
+<div class="tab" data-tab="c-core" data-label="Plain C">
+<pre><code class="language-c">#include "funlink_core.h"
+
+static funlink_peer peer;  /* about 3.3 KB: keep it static */
+
+void funlink_setup(uint32_t now_ms) {
+  funlink_platform platform = {0};
+  platform.send = my_send;              /* sends a datagram from the given socket */
+  platform.random = my_random32;
+  platform.local_address = my_ipv4;     /* for the mDNS A record */
+  funlink_service service = {"tcode-udp", NULL, 8000, NULL, NULL};
+  funlink_record record = {0};
+  record.id = "sr6-a41c";
+  record.name = "SR6";
+  record.services = &amp;service;
+  record.service_count = 1;
+  funlink_peer_init(&amp;peer, &amp;platform);
+  if (funlink_peer_configure(&amp;peer, &amp;record, now_ms) == FUNLINK_OK) funlink_peer_start(&amp;peer, now_ms);
+}
+
+/* Hand every received datagram to funlink_peer_on_datagram(), call
+   funlink_peer_poll() every few milliseconds and funlink_peer_stop() on exit. */
+</code></pre>
+<p>Three sockets: port 37420 joined to <code>239.255.37.20</code>, port 5353 joined to <code>224.0.0.251</code>, and one on a random port that sends and receives hub answers. The repository’s <a href="https://github.com/FapLandPartyDev/funlink/blob/main/c/test/posix_peer.c"><code>c/test/posix_peer.c</code></a> is a complete Linux host.</p>
+</div>
+
+</div>
+
+<h2 id="without-the-library-1"><a class="header" href="#without-the-library-1">Without the library</a></h2>
+<h3 id="what-the-device-sends"><a class="header" href="#what-the-device-sends">What the device sends</a></h3>
 <ul>
 <li>Its record, with <code>0.0.0.0</code> as the host of every endpoint. The hub uses the address the packet came from instead, so the record does not need to know the device’s IP address.</li>
 <li>No <code>icon</code>; keep the record under 1200 bytes.</li>
 <li>A stable <code>id</code>, for example derived from the chip’s MAC address, and a new random <code>session</code> at every boot.</li>
 </ul>
-<h2 id="esp32-arduino"><a class="header" href="#esp32-arduino">ESP32 (Arduino)</a></h2>
+<h3 id="esp32-arduino"><a class="header" href="#esp32-arduino">ESP32 (Arduino)</a></h3>
 <p>The sketch below does both transports. Replace <code>SR6</code>, the port and the TCode handling with your device’s.</p>
 <pre><code class="language-cpp">#include &lt;WiFi.h&gt;
 #include &lt;WiFiUdp.h&gt;
@@ -1704,6 +1926,74 @@ IEnumerator Announce()
     }
 }
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<pre><code class="language-c">/* POSIX: announce once to every Funlink port. Call it every 5 seconds. */
+#include &lt;arpa/inet.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;sys/socket.h&gt;
+#include &lt;sys/time.h&gt;
+#include &lt;unistd.h&gt;
+
+static const char *BODY =
+    "{\"id\":\"my-tool\",\"session\":\"abcd1234\",\"name\":\"My Tool\","
+    "\"services\":[{\"protocol\":\"ofs-ws\",\"endpoint\":\"ws://127.0.0.1:8080/ofs\"}]}";
+
+void funlink_announce(void) {
+  for (int port = 37420; port &lt;= 37429; port++) {
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd &lt; 0) continue;
+    struct timeval timeout = {1, 0};
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &amp;timeout, sizeof timeout);
+    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &amp;timeout, sizeof timeout);
+    struct sockaddr_in hub = {.sin_family = AF_INET, .sin_port = htons((uint16_t)port)};
+    hub.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (connect(fd, (struct sockaddr *)&amp;hub, sizeof hub) == 0) {
+      char request[1024];
+      int length = snprintf(request, sizeof request,
+                            "POST /funlink/v1/announce HTTP/1.1\r\nHost: 127.0.0.1:%d\r\n"
+                            "Content-Type: application/json\r\nContent-Length: %zu\r\n"
+                            "Connection: close\r\n\r\n%s",
+                            port, strlen(BODY), BODY);
+      send(fd, request, (size_t)length, 0);
+      char reply[512];
+      recv(fd, reply, sizeof reply, 0); /* the hub's answer, if you want it */
+    }
+    close(fd);
+  }
+}
+</code></pre>
+<p>For a Wi-Fi device, use the <a href="#announce-a-wi-fi-device">C library</a> instead: it announces on the local network.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript"># Without the add-on: one HTTPRequest per port, every 5 seconds.
+extends Node
+
+var body := JSON.stringify({"id": "my-game", "session": "abcd1234", "name": "My Game",
+	"services": [{"protocol": "ofs-ws", "endpoint": "ws://127.0.0.1:8080/ofs"}]})
+
+func _ready() -&gt; void:
+	var timer := Timer.new()
+	timer.wait_time = 5.0
+	timer.timeout.connect(_announce)
+	add_child(timer)
+	timer.start()
+	_announce()
+
+func _announce() -&gt; void:
+	for port in range(37420, 37430):
+		var request := HTTPRequest.new()
+		request.timeout = 1.0
+		add_child(request)
+		request.request_completed.connect(func(_result, _code, _headers, _body): request.queue_free())
+		if request.request("http://127.0.0.1:%d/funlink/v1/announce" % port,
+				["Content-Type: application/json"], HTTPClient.METHOD_POST, body) != OK:
+			request.queue_free()
+</code></pre>
+<p>The <a href="#godot-game">Godot add-on</a> does this for you, with a random session, the bye and the local network.</p>
 </div>
 
 </div>

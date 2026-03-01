@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-70a15ca2.js";
+            window.path_to_searchindex_js = "searchindex-5cad4935.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-4dfcd43b.js"></script>
@@ -235,6 +235,20 @@ funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.0" }
 }
 </code></pre>
 <p>The library has no dependencies, so the jar is all you need. On a build server, keep the jar in your repository or in your own Maven repository.</p>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>Download <code>Funlink-arduino-0.1.0.zip</code> from the release. It holds the <code>Funlink</code> Arduino library for ESP32, ESP8266, Raspberry Pi Pico W and other boards whose <code>WiFiUDP</code> has <code>beginMulticast()</code>.</p>
+<p><strong>Arduino IDE:</strong> <strong>Sketch → Include Library → Add .ZIP Library</strong>, then pick the zip.</p>
+<p><strong>arduino-cli:</strong></p>
+<pre><code class="language-sh">arduino-cli config set library.enable_unsafe_install true
+arduino-cli lib install --zip-path Funlink-arduino-0.1.0.zip
+</code></pre>
+<p><strong>PlatformIO:</strong> in <code>platformio.ini</code>:</p>
+<pre><code class="language-ini">lib_deps = https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/Funlink-arduino-0.1.0.zip
+</code></pre>
+<p><strong>Other C projects:</strong> add <code>src/funlink_core.c</code>, <code>src/funlink_json.c</code> and <code>src/funlink_dns.c</code> from the zip to your build and include <code>funlink_core.h</code>. The library needs no <code>malloc</code>; you supply sending, a random number and the device’s address as callbacks.</p>
+<p>The library is under the LGPL-3.0-or-later with a linking exception, so firmware may link it statically.</p>
 </div>
 
 <div class="tab" data-tab="godot" data-label="Godot">

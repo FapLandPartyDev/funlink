@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-70a15ca2.js";
+            window.path_to_searchindex_js = "searchindex-5cad4935.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-4dfcd43b.js"></script>
@@ -228,6 +228,17 @@ const sync = customProtocol("acme", "sync-ws");   // "x-acme-sync-ws"
 
 <div class="tab" data-tab="java" data-label="Java">
 <pre><code class="language-java">var sync = Protocol.custom("acme", "sync-ws");   // x-acme-sync-ws
+</code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<pre><code class="language-cpp">// x-acme-sync-ws at ws://0.0.0.0:9000/sync; unregistered protocols name their scheme.
+funlink.addService("x-acme-sync-ws", 9000, "/sync", nullptr, "ws");
+</code></pre>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<pre><code class="language-gdscript">funlink.services = [{"protocol": "x-acme-sync-ws", "endpoint": "ws://127.0.0.1:9000/sync"}]
 </code></pre>
 </div>
 

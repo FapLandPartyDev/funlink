@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-70a15ca2.js";
+            window.path_to_searchindex_js = "searchindex-5cad4935.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-4dfcd43b.js"></script>
@@ -235,6 +235,14 @@ let peer = Announcer::builder(
 </code></pre>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The C library always announces on the local network, over the beacon and DNS-SD:</p>
+<pre><code class="language-cpp">funlink.addService("tcode-udp", 8000);
+funlink.begin("sr6-a41c", "SR6", "1.0.0");                            // both transports
+funlink.begin("sr6-a41c", "SR6", "1.0.0", FUNLINK_TRANSPORT_BEACON);  // beacon only, e.g. to keep ESPmDNS
+</code></pre>
+</div>
+
 <div class="tab" data-tab="godot" data-label="Godot">
 <pre><code class="language-gdscript">funlink.lan = true
 funlink.lan_hosts = ["192.168.2.40"]   # optional: hubs on other subnets
@@ -292,6 +300,14 @@ try (var hub = Funlink.hub(options, event -&gt; { /* peer().address() is present
     hub.search();
 }
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>The C library is a peer only: hubs run on a computer. Use one of the four libraries there.</p>
+</div>
+
+<div class="tab" data-tab="godot" data-label="Godot">
+<p>The Godot add-on is a peer only. A Godot .NET project can use the C# library, which also runs hubs.</p>
 </div>
 
 </div>

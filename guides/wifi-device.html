@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-70a15ca2.js";
+            window.path_to_searchindex_js = "../searchindex-5cad4935.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4dfcd43b.js"></script>
@@ -184,14 +184,85 @@
                         <h1 id="announce-a-wi-fi-device"><a class="header" href="#announce-a-wi-fi-device">Announce a Wi-Fi device</a></h1>
 <p>A device on the local network, such as an ESP32 stroker that takes TCode over UDP, announces itself without a library: it sends the <a href="../reference/SPEC.html#beacon">beacon</a> and registers a <a href="../reference/SPEC.html#dns-sd">DNS-SD</a> service. A hub with local network discovery turned on, such as RustyFunPlayer, then offers to play on it.</p>
 <p>Hubs only listen on the local network when their user turned that on, and they always ask before they connect to a device there.</p>
-<p>The <a href="https://github.com/FapLandPartyDev/funlink/tree/main/c">C library</a> does all of this for Arduino boards (ESP32, ESP8266, Pico W) with fixed buffers and fuzzed parsers; this page shows what it sends, for firmware that cannot use it.</p>
-<h2 id="what-the-device-sends"><a class="header" href="#what-the-device-sends">What the device sends</a></h2>
+<p>The C library does all of this for Arduino boards (ESP32, ESP8266, Pico W) and other C firmware, with fixed buffers and fuzzed parsers. The rest of this page shows what it sends, for firmware that cannot use it.</p>
+<h2 id="with-the-c-library"><a class="header" href="#with-the-c-library">With the C library</a></h2>
+<p>Install <code>Funlink-arduino-0.1.0.zip</code> from the release (<a href="../install.html">how</a>), then:</p>
+<div class="tabs" data-group="lang">
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<pre><code class="language-cpp">#include &lt;Funlink.h&gt;
+
+const uint16_t TCODE_PORT = 8000;  // where the device takes TCode over UDP
+
+Funlink funlink;
+WiFiUDP tcode;
+char id[32];
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  WiFi.begin("your-network", "your-password");  // gitleaks:allow (placeholder)
+  while (WiFi.status() != WL_CONNECTED) delay(100);
+  WiFi.setSleep(false);  // ESP32: modem sleep misses multicast queries
+
+  // A stable id from the MAC address; the session changes at every boot by itself.
+  uint8_t mac[6];
+  WiFi.macAddress(mac);
+  snprintf(id, sizeof id, "sr6-%02x%02x%02x", mac[3], mac[4], mac[5]);
+
+  tcode.begin(TCODE_PORT);
+  funlink.addService("tcode-udp", TCODE_PORT);
+  if (!funlink.begin(id, "SR6", "1.0.0")) {
+    Serial.println(funlink_strerror(funlink.lastError()));
+  }
+}
+
+void loop() {
+  funlink.loop();
+  int size = tcode.parsePacket();
+  if (size &gt; 0) {
+    // ... read the TCode and drive the motors ...
+  }
+}
+</code></pre>
+<p>The zip’s <code>examples/TCodeUdpDevice</code> sketch also works on ESP8266 and reports the connected hub.</p>
+</div>
+
+<div class="tab" data-tab="c-core" data-label="Plain C">
+<pre><code class="language-c">#include "funlink_core.h"
+
+static funlink_peer peer;  /* about 3.3 KB: keep it static */
+
+void funlink_setup(uint32_t now_ms) {
+  funlink_platform platform = {0};
+  platform.send = my_send;              /* sends a datagram from the given socket */
+  platform.random = my_random32;
+  platform.local_address = my_ipv4;     /* for the mDNS A record */
+  funlink_service service = {"tcode-udp", NULL, 8000, NULL, NULL};
+  funlink_record record = {0};
+  record.id = "sr6-a41c";
+  record.name = "SR6";
+  record.services = &amp;service;
+  record.service_count = 1;
+  funlink_peer_init(&amp;peer, &amp;platform);
+  if (funlink_peer_configure(&amp;peer, &amp;record, now_ms) == FUNLINK_OK) funlink_peer_start(&amp;peer, now_ms);
+}
+
+/* Hand every received datagram to funlink_peer_on_datagram(), call
+   funlink_peer_poll() every few milliseconds and funlink_peer_stop() on exit. */
+</code></pre>
+<p>Three sockets: port 37420 joined to <code>239.255.37.20</code>, port 5353 joined to <code>224.0.0.251</code>, and one on a random port that sends and receives hub answers. The repository’s <a href="https://github.com/FapLandPartyDev/funlink/blob/main/c/test/posix_peer.c"><code>c/test/posix_peer.c</code></a> is a complete Linux host.</p>
+</div>
+
+</div>
+
+<h2 id="without-the-library"><a class="header" href="#without-the-library">Without the library</a></h2>
+<h3 id="what-the-device-sends"><a class="header" href="#what-the-device-sends">What the device sends</a></h3>
 <ul>
 <li>Its record, with <code>0.0.0.0</code> as the host of every endpoint. The hub uses the address the packet came from instead, so the record does not need to know the device’s IP address.</li>
 <li>No <code>icon</code>; keep the record under 1200 bytes.</li>
 <li>A stable <code>id</code>, for example derived from the chip’s MAC address, and a new random <code>session</code> at every boot.</li>
 </ul>
-<h2 id="esp32-arduino"><a class="header" href="#esp32-arduino">ESP32 (Arduino)</a></h2>
+<h3 id="esp32-arduino"><a class="header" href="#esp32-arduino">ESP32 (Arduino)</a></h3>
 <p>The sketch below does both transports. Replace <code>SR6</code>, the port and the TCode handling with your device’s.</p>
 <pre><code class="language-cpp">#include &lt;WiFi.h&gt;
 #include &lt;WiFiUdp.h&gt;

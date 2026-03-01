@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-70a15ca2.js";
+            window.path_to_searchindex_js = "searchindex-5cad4935.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-4dfcd43b.js"></script>
@@ -209,6 +209,10 @@ implementation(files("libs/funlink-0.1.0.jar"))
 <p>For Maven, install the jar and pom into your local repository first (<a href="install.html">how</a>).</p>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<p>Download <code>Funlink-arduino-0.1.0.zip</code> from the release and add it with <strong>Sketch → Include Library → Add .ZIP Library</strong>, or list it in PlatformIO’s <code>lib_deps</code> (<a href="install.html">how</a>).</p>
+</div>
+
 <div class="tab" data-tab="godot" data-label="Godot">
 <p>Download <code>funlink-godot-0.1.0.zip</code> from the release and unpack it into your project, so that <code>addons/funlink/</code> sits next to <code>project.godot</code>. Godot 4.2 or later; no plugin needs enabling. Godot .NET projects can use the C# library instead.</p>
 </div>
@@ -267,6 +271,26 @@ try (var funlink = Funlink.announce(announcement)) {
     // Run your app. close() says goodbye to every hub.
 }
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<pre><code class="language-cpp">#include &lt;Funlink.h&gt;
+
+Funlink funlink;
+
+void setup() {
+  // Connect to Wi-Fi first.
+  funlink.addService("tcode-udp", 8000);          // udp://0.0.0.0:8000
+  if (!funlink.begin("sr6-a41c", "SR6", "1.0.0")) {
+    Serial.println(funlink_strerror(funlink.lastError()));
+  }
+}
+
+void loop() {
+  funlink.loop();                                 // call it often
+}
+</code></pre>
+<p>A board has no hub on its own loopback, so the C library announces on the <a href="lan.html">local network</a>: give the port your device listens on, and hubs use the address the announcement came from. <a href="guides/wifi-device.html">Announce a Wi-Fi device</a> has a whole sketch.</p>
 </div>
 
 <div class="tab" data-tab="godot" data-label="Godot">
@@ -335,6 +359,12 @@ func _ready() -&gt; void:
 </code></pre>
 </div>
 
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<pre><code class="language-cpp">funlink.addService("ofs-ws", 8080, "/ofs");   // announced at once while running
+</code></pre>
+<p>In plain C, call <code>funlink_peer_configure(&amp;peer, &amp;record, now)</code> with the new record; a running peer announces it at once.</p>
+</div>
+
 <div class="tab" data-tab="godot" data-label="Godot">
 <pre><code class="language-gdscript">funlink.services.append({"protocol": "buttplug-ws", "endpoint": "ws://127.0.0.1:12345"})
 funlink.update()
@@ -382,6 +412,17 @@ funlink.update()
     // ...
 }
 </code></pre>
+</div>
+
+<div class="tab" data-tab="c" data-label="C / Arduino">
+<pre><code class="language-cpp">void loop() {
+  funlink.loop();
+  if (const char *hub = funlink.connectedHub()) {
+    Serial.printf("Connected to %s\n", hub);
+  }
+}
+</code></pre>
+<p><code>funlink.hub()</code> returns the most relevant hub with its name, ID, address and state.</p>
 </div>
 
 <div class="tab" data-tab="godot" data-label="Godot">
