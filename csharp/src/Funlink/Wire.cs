@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -110,9 +111,14 @@ internal static partial class Validation
     private static bool IsLoopback(string host) =>
         host == "[::1]" || (Ipv4LoopbackPattern().IsMatch(host) && host.Split('.').All(octet => int.Parse(octet) <= 255));
 
-    /// <summary>Checks an announcement against Funlink v1 and returns a copy without shared mutable state.</summary>
-    public static Announcement Check(Announcement a, string? session, bool requireSession)
+    /// <summary>
+    /// Checks an announcement against Funlink v1 and returns a copy without shared mutable state. With
+    /// <paramref name="lanSource"/>, it is a local network record: the icon and services without a network socket are
+    /// dropped, and every endpoint host is replaced with the source instead of being checked.
+    /// </summary>
+    public static Announcement Check(Announcement a, string? session, bool requireSession, IPAddress? lanSource = null)
     {
+        if (lanSource is not null && a.Services is not null) a = a with { Icon = null, Services = Lan.WithHosts(a.Services, Lan.HostText(lanSource)) };
         if (a.Id is null || !IdPattern().IsMatch(a.Id)) throw Invalid("id must be 1 to 64 characters from A-Z a-z 0-9 . _ -");
         if (requireSession && (session is null || !SessionPattern().IsMatch(session)))
         {
@@ -131,12 +137,12 @@ internal static partial class Validation
         }
         return a with
         {
-            Services = a.Services.Select((service, i) => CheckService(service, $"services[{i}]", outgoing: !requireSession)).ToArray(),
+            Services = a.Services.Select((service, i) => CheckService(service, $"services[{i}]", outgoing: !requireSession, lan: lanSource is not null)).ToArray(),
             Ext = a.Ext?.ToDictionary(pair => pair.Key, pair => pair.Value.Clone()),
         };
     }
 
-    private static Service CheckService(Service? service, string at, bool outgoing)
+    private static Service CheckService(Service? service, string at, bool outgoing, bool lan)
     {
         if (service is null) throw Invalid($"{at} must be an object");
         if (!IsProtocolName(service.Protocol.Value)) throw Invalid($"{at}.protocol must be a protocol name");
@@ -147,7 +153,7 @@ internal static partial class Validation
         }
         if (service.Endpoint is null) throw Invalid($"{at}.endpoint must be a URL");
         if (!Uri.TryCreate(service.Endpoint, UriKind.Absolute, out var url)) throw Invalid($"{at}.endpoint must be an absolute URL");
-        if (!IsLoopback(url.Host)) throw Invalid($"{at}.endpoint must use a loopback host");
+        if (!lan && !IsLoopback(url.Host)) throw Invalid($"{at}.endpoint must use a loopback host");
         if (service.Protocol.EndpointSchemes is { } schemes && !schemes.Contains(url.Scheme))
         {
             throw Invalid($"{at}.endpoint must use {string.Join(" or ", schemes)} for {service.Protocol.Value}");
@@ -160,7 +166,7 @@ internal static partial class Validation
     }
 
     /// <summary>Reads a record from JSON. Wrong types fail with the same messages as <see cref="Check"/>.</summary>
-    public static (Announcement Announcement, string Session) ParseRecord(JsonElement value)
+    public static (Announcement Announcement, string Session) ParseRecord(JsonElement value, IPAddress? lanSource = null)
     {
         if (value.ValueKind != JsonValueKind.Object) throw Invalid("the record must be an object");
         var session = Text(value, "session");
@@ -170,7 +176,7 @@ internal static partial class Validation
             Icon = Text(value, "icon", "icon must be a data:image/png;base64 URI of at most 64 KiB"),
             Ext = Ext(value),
         };
-        return (Check(announcement, session, requireSession: true), session!);
+        return (Check(announcement, session, requireSession: true, lanSource), session!);
     }
 
     // Wrong types become values that Check rejects with the matching message.

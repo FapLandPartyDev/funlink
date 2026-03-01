@@ -131,3 +131,24 @@ html.tabs-js .tab:not(.active) {
 .content table td:first-child {
   white-space: nowrap;
 }
+.hero .logo {
+  display: block;
+  width: 128px;
+  height: 128px;
+  margin: 0 auto;
+}
+
+/* Badges page */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.badges figure {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+.badges img {
+  max-width: 100%;
+  height: auto;
+}

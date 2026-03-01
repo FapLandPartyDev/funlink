@@ -1,0 +1,6 @@
+; Test project for the Funlink Godot add-on. Games copy addons/funlink only.
+config_version=5
+
+[application]
+
+config/name="Funlink Godot add-on"

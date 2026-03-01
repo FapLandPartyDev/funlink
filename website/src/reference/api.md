@@ -13,13 +13,16 @@ The four libraries share one design: **`announce`** for peers, **start a hub** f
 | Serve OFS (ofs-ws-extended) | `await serveOfs(options)` | `OfsServer::builder(name).start(f)?` | `await OfsServer.StartAsync(options, f)` | `Ofs.serve(options, f)` |
 | Feed it | `setMedia`, `setScript`, `setPlaying`, `setTime`, … | `set_media`, `set_script`, … | `SetMedia`, `SetScript`, … | `setMedia`, `setScript`, … |
 | Move a range | `setRange(player?, output, axis, min, max)` | `set_range(..)?` | `SetRange(..)` | `setRange(..)` |
+| Local network peer | `announce(a, { lan: true })` | `Announcer::builder(a).lan(true).start()` | `FunlinkPeer.Announce(a, options: new AnnounceOptions { Lan = true })` | `Funlink.announcer(a).lan(true).start()` |
+| Local network hub | `lan: true`, `queryHosts`, `hub.search()` | `.lan(true)`, `.query_hosts(..)`, `hub.search()` | `Lan`, `QueryHosts`, `hub.Search()` | `withLan(true)`, `withQueryHosts(..)`, `hub.search()` |
+| Network address of a peer | `peer.address` | `peer.address` | `peer.Address` | `peer.address()` |
 | Custom protocol | `customProtocol(v, n)` | `Protocol::custom(v, n)?` | `Protocol.Custom(v, n)` | `Protocol.custom(v, n)` |
 | Error | `FunlinkError` (`.code`) | `funlink::Error` (`.code()`) | `FunlinkException` (`.Code`) | `FunlinkException` (`.code()`) |
 
 ## TypeScript
 
 ```ts
-announce(announcement: Announcement, options?: { onHubs?(hubs: HubStatus[]): void }): Announcer
+announce(announcement: Announcement, options?: { onHubs?(hubs: HubStatus[]): void; lan?: boolean }): Announcer
 // Announcer: session, hubs, update(a), close(); AsyncDisposable
 
 startHub(options: {
@@ -27,14 +30,15 @@ startHub(options: {
   supports: Protocol[];
   onEvent(event: HubEvent): void;
   allowBrowsers?: boolean;
+  lan?: boolean; queryHosts?: string[];
 }): Promise<Hub>
-// Hub: info, port, peers, setState(peer, "available" | "connected" | "dismissed"), close(); AsyncDisposable
+// Hub: info, port, peers, search(), setState(peer, "available" | "connected" | "dismissed"), close(); AsyncDisposable
 
 type HubEvent =
   | { type: "found"; peer: Peer }
   | { type: "updated"; peer: Peer }
   | { type: "lost"; peer: Peer; reason: "bye" | "expired" | "restarted" };
-// Peer: id, session, name, version?, icon?, services, ext?, origin?, state, usable
+// Peer: id, session, name, version?, icon?, services, ext?, origin?, address?, state, usable
 ```
 
 `await using` works with both objects. Also exported: `REGISTERED_PROTOCOLS`, `DEFAULT_PORTS`, `isRegistered`.
@@ -46,12 +50,14 @@ Announcement::new(id, name).version(..).icon(..).service(Protocol, endpoint)
     .with_service(Service::new(p, e).feature(..)).ext(key, serde_json::Value)
 
 funlink::announce(a) -> Result<Announcer, Error>
-Announcer::builder(a).on_hubs(|&[HubStatus]| ..).port(p).start()
+Announcer::builder(a).on_hubs(|&[HubStatus]| ..).lan(bool).port(p).start()
 // Announcer: session(), hubs(), update(a), close(); says bye on Drop
 
-Hub::builder(name).version(..).id(..).supports([..]).allow_browsers(bool).port(p)
+Hub::builder(name).version(..).id(..).supports([..]).allow_browsers(bool)
+    .lan(bool).query_hosts([IpAddr]).port(p)
     .start(|HubEvent| ..) -> Result<Hub, Error>
-// Hub: info(), port(), peers(), set_state(&peer, PeerState) -> Option<Peer>; stops on Drop
+// Hub: info(), port(), peers(), search(), set_state(&peer, PeerState) -> Option<Peer>; stops on Drop
+// Peer::address: Option<IpAddr>, Some for local network peers
 
 enum HubEvent { Found(Peer), Updated(Peer), Lost { peer, reason: LostReason } }   // #[non_exhaustive]
 ```
@@ -64,12 +70,14 @@ Plain threads, no async runtime. Callbacks run on a library thread.
 new Announcement(id, name, [new Service(protocol, endpoint) { Features = [..] }])
     { Version = .., Icon = .., Ext = new Dictionary<string, JsonElement> { .. } }
 
-FunlinkPeer.Announce(announcement, Action<IReadOnlyList<HubStatus>>? onHubs = null)
+FunlinkPeer.Announce(announcement, Action<IReadOnlyList<HubStatus>>? onHubs = null,
+    AnnounceOptions? options = null)   // new AnnounceOptions { Lan = true }
 // FunlinkPeer: Session, Hubs, Update(a); IAsyncDisposable
 
-await FunlinkHub.StartAsync(new HubOptions(name, supports) { Version = .., Id = .., AllowBrowsers = .. },
+await FunlinkHub.StartAsync(new HubOptions(name, supports) { Version = .., Id = .., AllowBrowsers = .., Lan = .., QueryHosts = [..] },
     Action<HubEvent> onEvent)
-// FunlinkHub: Info, Port, Peers, SetState(peer, PeerState) -> Peer?; IAsyncDisposable
+// FunlinkHub: Info, Port, Peers, Search(), SetState(peer, PeerState) -> Peer?; IAsyncDisposable
+// Peer.Address: IPAddress?, set for local network peers
 
 // Events: PeerFound(Peer), PeerUpdated(Peer), PeerLost(Peer, LostReason)
 ```
@@ -83,11 +91,14 @@ Announcement.of(id, name, Service.of(protocol, endpoint), ...)
     .withVersion(..).withIcon(..).withServices(..).withExt(key, value)
 
 Funlink.announce(announcement[, Consumer<List<HubStatus>> onHubs]) -> Announcer
+Funlink.announcer(announcement).onHubs(..).lan(true).start() -> Announcer
 // Announcer: session(), hubs(), update(a), close(); AutoCloseable
 
-Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBrowsers(bool),
+Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBrowsers(bool)
+    .withLan(bool).withQueryHosts(InetAddress...),
     Consumer<HubEvent> onEvent) -> Hub
-// Hub: info(), port(), peers(), setState(peer, PeerState) -> Optional<Peer>, close(); AutoCloseable
+// Hub: info(), port(), peers(), search(), setState(peer, PeerState) -> Optional<Peer>, close(); AutoCloseable
+// Peer.address(): Optional<InetAddress>, present for local network peers
 
 // sealed interface HubEvent: Found(peer), Updated(peer), Lost(peer, reason)
 ```

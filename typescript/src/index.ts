@@ -2,6 +2,7 @@
 
 export { announce, type AnnounceOptions, type Announcer } from "./peer.js";
 export { startHub, type Hub, type HubEvent, type HubOptions, type Peer } from "./hub.js";
+export { BEACON_GROUP, LAN_PORT, isLanAddress } from "./lan.js";
 export {
   DEFAULT_PORTS,
   FunlinkError,

@@ -2,7 +2,7 @@
 
 use std::fmt;
 use std::hash::{Hash, Hasher};
-use std::net::Ipv6Addr;
+use std::net::{IpAddr, Ipv6Addr};
 
 use serde::{Serialize, Serializer};
 use serde_json::{Map, Value};
@@ -400,15 +400,50 @@ fn is_reverse_domain(key: &str) -> bool {
 
 /// Splits an absolute URL with an authority into its lowercase scheme and host.
 fn scheme_and_host(url: &str) -> Option<(String, String)> {
+    let (scheme, span) = host_span(url)?;
+    Some((scheme, url[span].to_ascii_lowercase()))
+}
+
+/// Replaces the host of an absolute URL, such as `ws://0.0.0.0:80/` to `ws://10.0.0.2:80/`.
+pub(crate) fn replace_host(url: &str, host: &str) -> Option<String> {
+    let (_, span) = host_span(url)?;
+    Some(format!("{}{host}{}", &url[..span.start], &url[span.end..]))
+}
+
+/// The lowercase scheme of a URL, such as `serial` for `serial:///dev/ttyUSB0`.
+pub(crate) fn scheme(url: &str) -> Option<String> {
+    url.split_once(':')
+        .map(|(scheme, _)| scheme.to_ascii_lowercase())
+}
+
+/// The port of an absolute URL, or the default port of `http`, `ws` and their secure forms.
+pub(crate) fn url_port(url: &str) -> Option<u16> {
+    let (scheme, span) = host_span(url)?;
+    let rest = &url[span.end..];
+    match rest.strip_prefix(':') {
+        Some(rest) => rest[..rest
+            .find(|c: char| !c.is_ascii_digit())
+            .unwrap_or(rest.len())]
+            .parse()
+            .ok(),
+        None => match scheme.as_str() {
+            "http" | "ws" => Some(80),
+            "https" | "wss" => Some(443),
+            _ => None,
+        },
+    }
+}
+
+/// Splits an absolute URL with an authority into its lowercase scheme and the byte range of its host.
+fn host_span(url: &str) -> Option<(String, std::ops::Range<usize>)> {
     let (scheme, rest) = url.split_once(':')?;
     let mut chars = scheme.chars();
     let valid = chars.next()?.is_ascii_alphabetic()
         && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'));
     let rest = rest.strip_prefix("//").filter(|_| valid)?;
     let authority = &rest[..rest.find(['/', '?', '#', '\\']).unwrap_or(rest.len())];
-    let host_port = authority
-        .rsplit_once('@')
-        .map_or(authority, |(_, host)| host);
+    let host_start = authority.rfind('@').map_or(0, |at| at + 1);
+    let host_port = &authority[host_start..];
     let split = if host_port.starts_with('[') {
         host_port.find(']')? + 1
     } else {
@@ -425,7 +460,8 @@ fn scheme_and_host(url: &str) -> Option<(String, String)> {
     {
         return None;
     }
-    (!host.is_empty()).then(|| (scheme.to_ascii_lowercase(), host.to_ascii_lowercase()))
+    let start = scheme.len() + 3 + host_start;
+    (!host.is_empty()).then(|| (scheme.to_ascii_lowercase(), start..start + host.len()))
 }
 
 fn is_loopback(host: &str) -> bool {
@@ -448,7 +484,12 @@ fn is_custom_name(name: &str) -> bool {
         .is_some_and(|(vendor, rest)| !vendor.is_empty() && !rest.is_empty())
 }
 
-fn parse_service(value: &Value, at: &str, outgoing: bool) -> Result<Service, Error> {
+fn parse_service(
+    value: &Value,
+    at: &str,
+    outgoing: bool,
+    check_host: bool,
+) -> Result<Service, Error> {
     let Some(service) = value.as_object() else {
         return Err(invalid(format!("{at} must be an object")));
     };
@@ -468,7 +509,7 @@ fn parse_service(value: &Value, at: &str, outgoing: bool) -> Result<Service, Err
     let Some((scheme, host)) = scheme_and_host(endpoint) else {
         return Err(invalid(format!("{at}.endpoint must be an absolute URL")));
     };
-    if !is_loopback(&host) {
+    if check_host && !is_loopback(&host) {
         return Err(invalid(format!("{at}.endpoint must use a loopback host")));
     }
     let schemes = protocol.schemes();
@@ -502,6 +543,54 @@ fn parse_service(value: &Value, at: &str, outgoing: bool) -> Result<Service, Err
 pub(crate) fn parse_record(
     value: &Value,
     require_session: bool,
+) -> Result<(String, Announcement), Error> {
+    parse_record_with(value, require_session, true)
+}
+
+/// Checks a record heard on the local network from `source`, as a hub does: drops `icon` and
+/// services without a network socket, points every endpoint at `source` and validates the rest.
+pub(crate) fn parse_lan_record(
+    value: &Value,
+    source: IpAddr,
+) -> Result<(String, Announcement), Error> {
+    let Some(record) = value.as_object() else {
+        return Err(invalid("the record must be an object"));
+    };
+    let mut record = record.clone();
+    record.remove("icon");
+    let host = match source {
+        IpAddr::V4(ip) => ip.to_string(),
+        IpAddr::V6(ip) => format!("[{ip}]"),
+    };
+    if let Some(Value::Array(services)) = record.get_mut("services") {
+        if (1..=8).contains(&services.len()) {
+            let mut kept = Vec::new();
+            for mut service in services.drain(..) {
+                let endpoint = service.get("endpoint").and_then(Value::as_str);
+                if endpoint
+                    .and_then(scheme)
+                    .is_some_and(|scheme| scheme == "unix" || scheme == "serial")
+                {
+                    continue;
+                }
+                if let Some(endpoint) = endpoint.and_then(|url| replace_host(url, &host)) {
+                    service["endpoint"] = endpoint.into();
+                }
+                kept.push(service);
+            }
+            if kept.is_empty() {
+                return Err(invalid("the record has no service on a network socket"));
+            }
+            *services = kept;
+        }
+    }
+    parse_record_with(&Value::Object(record), true, false)
+}
+
+fn parse_record_with(
+    value: &Value,
+    require_session: bool,
+    check_hosts: bool,
 ) -> Result<(String, Announcement), Error> {
     let Some(record) = value.as_object() else {
         return Err(invalid("the record must be an object"));
@@ -557,7 +646,14 @@ pub(crate) fn parse_record(
     let services = services
         .iter()
         .enumerate()
-        .map(|(i, service)| parse_service(service, &format!("services[{i}]"), !require_session))
+        .map(|(i, service)| {
+            parse_service(
+                service,
+                &format!("services[{i}]"),
+                !require_session,
+                check_hosts,
+            )
+        })
         .collect::<Result<_, _>>()?;
     let announcement = Announcement {
         id: id.to_owned(),
@@ -581,7 +677,7 @@ pub(crate) fn ports(explicit: Option<u16>) -> Vec<u16> {
     }
 }
 
-fn random<const N: usize>() -> Result<[u8; N], Error> {
+pub(crate) fn random<const N: usize>() -> Result<[u8; N], Error> {
     let mut bytes = [0; N];
     getrandom::fill(&mut bytes).map_err(|error| {
         Error::Io(std::io::Error::new(

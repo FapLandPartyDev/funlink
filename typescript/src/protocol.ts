@@ -138,7 +138,7 @@ function invalid(message: string): never {
 
 const CUSTOM = /^x-[a-z0-9]+-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function parseService(value: unknown, at: string, outgoing: boolean): Service<string> {
+function parseService(value: unknown, at: string, outgoing: boolean, host?: string): Service<string> {
   if (!isObject(value)) invalid(`${at} must be an object`);
   const { protocol, endpoint, features } = value;
   if (typeof protocol !== "string" || !PROTOCOL.test(protocol) || protocol.length > 64) {
@@ -155,7 +155,15 @@ function parseService(value: unknown, at: string, outgoing: boolean): Service<st
   } catch {
     invalid(`${at}.endpoint must be an absolute URL`);
   }
-  if (!isLoopback(url.hostname)) invalid(`${at}.endpoint must use a loopback host`);
+  if (host === undefined) {
+    if (!isLoopback(url.hostname)) invalid(`${at}.endpoint must use a loopback host`);
+  } else {
+    // A local network record cannot know its host; the packet's source replaces it.
+    const wanted = host.includes(":") ? `[${host}]` : host;
+    if (url.host === "") invalid(`${at}.endpoint must name a host`);
+    url.hostname = wanted;
+    if (url.hostname !== wanted) invalid(`${at}.endpoint must name a host`);
+  }
   if (isRegistered(protocol)) {
     const schemes: readonly string[] = REGISTERED_PROTOCOLS[protocol];
     if (!schemes.includes(url.protocol.slice(0, -1))) {
@@ -169,7 +177,7 @@ function parseService(value: unknown, at: string, outgoing: boolean): Service<st
   }
   return {
     protocol,
-    endpoint,
+    endpoint: host === undefined ? endpoint : url.href,
     ...(features === undefined ? {} : { features: Object.freeze([...(features as string[])]) }),
   };
 }
@@ -178,6 +186,34 @@ function parseService(value: unknown, at: string, outgoing: boolean): Service<st
 export function parseRecord(value: unknown, requireSession: false): Announcement;
 export function parseRecord(value: unknown, requireSession?: true): PeerRecord;
 export function parseRecord(value: unknown, requireSession = true): Announcement | PeerRecord {
+  return parse(value, requireSession);
+}
+
+/** Whether an endpoint names something on this machine only, such as `unix:` or `serial:`. */
+export function isLocalEndpoint(endpoint: unknown): boolean {
+  if (typeof endpoint !== "string") return false;
+  try {
+    const scheme = new URL(endpoint).protocol;
+    return scheme === "unix:" || scheme === "serial:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Checks a record heard on the local network from `address`: drops `unix` and `serial`
+ * services and the icon, and replaces every endpoint host with `address`.
+ */
+export function parseLanRecord(value: unknown, address: string): PeerRecord {
+  if (!isObject(value)) invalid("the record must be an object");
+  const { icon: _icon, services, ...rest } = value;
+  const kept = Array.isArray(services)
+    ? services.filter((service) => !(isObject(service) && isLocalEndpoint(service.endpoint)))
+    : services;
+  return parse({ ...rest, services: kept }, true, address) as PeerRecord;
+}
+
+function parse(value: unknown, requireSession: boolean, host?: string): Announcement | PeerRecord {
   if (!isObject(value)) invalid("the record must be an object");
   const { id, session, name, version, icon, services, ext } = value;
   if (typeof id !== "string" || !ID.test(id)) invalid("id must be 1 to 64 characters from A-Z a-z 0-9 . _ -");
@@ -204,9 +240,24 @@ export function parseRecord(value: unknown, requireSession = true): Announcement
     name,
     ...(version === undefined ? {} : { version }),
     ...(icon === undefined ? {} : { icon }),
-    services: Object.freeze(services.map((service, i) => Object.freeze(parseService(service, `services[${i}]`, !requireSession)))) as unknown as readonly [Service, ...Service[]],
+    services: Object.freeze(services.map((service, i) => Object.freeze(parseService(service, `services[${i}]`, !requireSession, host)))) as unknown as readonly [Service, ...Service[]],
     ...(ext === undefined ? {} : { ext: Object.freeze({ ...(ext as Record<string, unknown>) }) }),
   });
+}
+
+const STATES: readonly PeerState[] = ["available", "connected", "dismissed", "unsupported"];
+
+/** Reads a hub's answer, from HTTP or a beacon `status`, or `undefined` when it has no hub. */
+export function parseHubStatus(value: unknown): HubStatus | undefined {
+  if (!isObject(value)) return undefined;
+  const hub = value.hub;
+  if (!isObject(hub) || typeof hub.id !== "string" || typeof hub.name !== "string") return undefined;
+  const state = STATES.find((known) => known === value.state) ?? "available";
+  return {
+    hub: { id: hub.id, name: hub.name, ...(typeof hub.version === "string" ? { version: hub.version } : {}) },
+    supported: Array.isArray(value.supported) ? value.supported.filter((p): p is string => typeof p === "string") : [],
+    state,
+  };
 }
 
 /** The ports to use: `FUNLINK_PORT` when set, otherwise {@link DEFAULT_PORTS}. */

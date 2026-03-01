@@ -42,6 +42,7 @@
 mod error;
 mod http;
 mod hub;
+mod lan;
 pub mod ofs;
 mod peer;
 mod protocol;

@@ -10,7 +10,7 @@ transport checks. It runs on plain threads and needs no async runtime.
 ## Install
 
 ```sh
-cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
+cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.0
 ```
 
 The crate is not on crates.io; Cargo takes it from the git tag.
@@ -49,6 +49,49 @@ for peer in hub.peers() {
 ```
 
 Set `FUNLINK_PORT` to use one port instead of 37420 to 37429.
+
+## Local network
+
+Both sides can opt in to finding apps on other machines of the local network, over
+DNS-SD (`_funlink._udp.local`) and the Funlink UDP beacon on port 37420. A peer keeps
+announcing over loopback HTTP as before:
+
+```rust
+use funlink::{Announcement, Announcer, Protocol};
+
+let peer = Announcer::builder(
+    Announcement::new("sr6-a41c", "SR6").service(Protocol::TcodeUdp, "udp://127.0.0.1:8000"),
+)
+.lan(true) // also mDNS and the beacon, with the endpoint host 0.0.0.0
+.start()?;
+```
+
+The services must listen on a network interface. The local network record has no icon,
+no `unix` or `serial` services, and `ext` only in the beacon; `start` and `update` fail
+with `invalid_announce` when it exceeds 1200 bytes. Hubs that answer show up in
+`peer.hubs()`.
+
+```rust
+use std::net::IpAddr;
+use funlink::{Hub, HubEvent, Protocol};
+
+let hub = Hub::builder("My Player")
+    .supports([Protocol::TcodeUdp])
+    .lan(true)                                                // only when the user turns it on
+    .query_hosts(["192.168.2.40".parse::<IpAddr>().unwrap()]) // optional, other subnets
+    .start(|event| {
+        if let HubEvent::Found(peer) = event {
+            // peer.address is the source address; every endpoint host is replaced with it.
+            println!("{} at {:?}: {}", peer.name, peer.address, peer.services[0].endpoint);
+        }
+    })?;
+hub.search(); // ask peers to announce now, for a "Search again" button
+```
+
+The hub accepts only loopback, private and link-local sources, keys local network peers by
+address and `id`, and ignores a record whose `id` and `session` already announce over
+HTTP. It shares UDP ports 37420 and 5353 with other programs such as Avahi. Set
+`FUNLINK_LAN_PORT` to use another beacon port.
 
 ## Serve scripts to a device player (ofs-ws-extended)
 

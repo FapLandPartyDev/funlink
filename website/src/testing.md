@@ -54,3 +54,5 @@ curl -sS -X POST http://127.0.0.1:37420/funlink/v1/announce \
 ```
 
 A `200` answer names the hub, the protocols it supports and your `state`. Try ports 37421 and up if another program holds 37420.
+
+Once it works, [add the badge](badges.md) to your app's page.

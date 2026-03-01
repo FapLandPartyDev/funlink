@@ -160,3 +160,5 @@ Validation, `Host` checks against DNS rebinding, rate limits (200 ms per app, 64
 ## Running two hubs
 
 Ten ports allow several hubs at once (for example RustyFunPlayer and your app). Each hub gets every announcement independently. Coordinating which hub uses a service is not part of v1.
+
+Once your hub works, [add the "Funlink hub" badge](badges.md) to its page.

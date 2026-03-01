@@ -1,6 +1,6 @@
 {
   "name": "funlink",
-  "version": "0.1.1",
+  "version": "0.1.0",
   "description": "Discover local apps and connect to them with Funlink v1, as a peer or a hub.",
   "license": "LGPL-3.0-or-later",
   "author": "Funlink contributors",

@@ -85,7 +85,7 @@ hub that supports one of the two names MUST support both. Other apps use
 Right after connecting, a player that implements the extension sends:
 
 ```json
-{ "type": "command", "name": "device_hello", "data": { "protocol": 1, "application": "RustyFunPlayer", "version": "0.2.0" } }
+{ "type": "command", "name": "device_hello", "data": { "protocol": 1, "application": "RustyFunPlayer", "version": "0.1.0" } }
 ```
 
 An app that implements it answers:
@@ -188,21 +188,3 @@ next `device_state`. It ignores edits for unknown outputs or axes.
   other users.
 - New fields may be added within version 1. Incompatible changes raise
   `protocol`.
-
-## Earlier names
-
-FapLand and RustyFunPlayer used FapLand-specific names before this
-specification. Implementations MAY accept them so older releases keep
-working:
-
-| Name | Earlier names |
-| --- | --- |
-| `device_hello` command | `rfp_hello`, `mfp_hello` |
-| `device_hello` event | `fapland_hello` |
-| `device_state` | `rfp_state`, `mfp_state` |
-| `device_set_range` | `fapland_set_range` |
-| Funlink protocol `ofs-ws-extended` or `ofs-ws-fapland` | `ofs-ws` with the feature `fapland-native` |
-
-A peer that answers with an earlier name expects the earlier names for the
-rest of the session. A player that sends both hellos MUST use the new names
-once it receives `device_hello`.

@@ -1,6 +1,6 @@
 [package]
 name = "funlink"
-version = "0.1.1"
+version = "0.1.0"
 edition = "2021"
 rust-version = "1.70"
 description = "Discover local apps and connect to them with Funlink v1, as a peer or a hub."
@@ -15,5 +15,7 @@ include = ["/src/**/*.rs", "/tests/**/*.rs", "/Cargo.toml", "/README.md", "/COPY
 
 [dependencies]
 getrandom = "0.3"
+if-addrs = "0.13"
 serde = { version = "1.0.200", features = ["derive"] }
 serde_json = "1.0.100"
+socket2 = { version = "0.5", features = ["all"] }

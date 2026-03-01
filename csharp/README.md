@@ -2,13 +2,13 @@
 
 Discover local apps and connect to them with [Funlink v1](https://github.com/FapLandPartyDev/funlink/blob/main/SPEC.md), as a peer or a hub. No dependencies, trimming and AOT friendly.
 
-The package is not on nuget.org. Download `Funlink.0.1.1.nupkg` from the
+The package is not on nuget.org. Download `Funlink.0.1.0.nupkg` from the
 [release](https://github.com/FapLandPartyDev/funlink/releases) into a `packages`
 directory, add it as a source in a `nuget.config` next to your solution
 ([install guide](https://faplandpartydev.github.io/funlink/install.html)), then:
 
 ```sh
-dotnet add package Funlink --version 0.1.1
+dotnet add package Funlink --version 0.1.0
 ```
 
 ## Peer: announce your app
@@ -46,6 +46,38 @@ hub.SetState(hub.Peers[0], PeerState.Connected);
 ```
 
 The hub binds the first free port from 37420 to 37429, or `FUNLINK_PORT` when set, and enforces the specification: validation, Host and Origin checks, rate limits, expiry and, on Linux, refusing other users.
+
+## Local network
+
+Peers on other machines, such as a TCode device with Wi-Fi or a player on a Steam Deck, can be found over DNS-SD
+(`_funlink._udp.local`) and the Funlink beacon (UDP port 37420). Both sides opt in.
+
+```csharp
+using System.Net;
+using Funlink;
+
+// Peer: also announce on the local network. Services must listen on an interface other machines reach.
+await using var peer = FunlinkPeer.Announce(
+    new Announcement("my-device", "My Device", [new Service(Protocol.TcodeUdp, "udp://127.0.0.1:8000")]),
+    onHubs: hubs => Console.WriteLine(string.Join(", ", hubs.Select(h => $"{h.Hub.Name}: {h.State}"))),
+    options: new AnnounceOptions { Lan = true });
+
+// Hub: also listen on the local network, only when the user turns it on.
+await using var hub = await FunlinkHub.StartAsync(
+    new HubOptions("My Player", [Protocol.TcodeUdp]) { Lan = true, QueryHosts = [IPAddress.Parse("192.168.2.40")] },
+    e => Console.WriteLine($"{e.GetType().Name} {e.Peer.Name} at {e.Peer.Address?.ToString() ?? "this machine"}"));
+
+hub.Search(); // when the user asks to search again
+```
+
+- The local network record writes every endpoint host as `0.0.0.0`, leaves out the icon, sends `ext` only in the
+  beacon and drops `unix` and `serial` services. Starting or updating fails with `FunlinkException` when it has no
+  network service or exceeds 1200 bytes. Disposing the peer sends a DNS-SD goodbye and a beacon bye.
+- Hubs answer beacon announces with a `status`, which shows up in `peer.Hubs` like the answers of local hubs.
+- A local network peer has `Address` set, and its endpoints name that address. Show it in the prompt and store
+  decisions per address and id. Hubs only accept private, link-local and loopback sources, keep at most 64 such
+  peers (8 per address), and ignore the local network record of an app that also announces over loopback HTTP.
+- `FUNLINK_LAN_PORT` moves the beacon port, for tests.
 
 ## Serve scripts to a device player (ofs-ws-extended)
 

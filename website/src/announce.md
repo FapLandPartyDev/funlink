@@ -10,34 +10,39 @@ Install the library from the [GitHub release](https://github.com/FapLandPartyDev
 <div class="tab" data-tab="ts" data-label="TypeScript">
 
 ```sh
-npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
+npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz
 ```
 
 </div>
 <div class="tab" data-tab="rust" data-label="Rust">
 
 ```sh
-cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1
+cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.0
 ```
 
 </div>
 <div class="tab" data-tab="cs" data-label="C#">
 
-Put `Funlink.0.1.1.nupkg` in a local package source ([how](install.md)), then:
+Put `Funlink.0.1.0.nupkg` in a local package source ([how](install.md)), then:
 
 ```sh
-dotnet add package Funlink --version 0.1.1
+dotnet add package Funlink --version 0.1.0
 ```
 
 </div>
 <div class="tab" data-tab="java" data-label="Java">
 
 ```kotlin
-// Gradle, with funlink-0.1.1.jar in libs/
-implementation(files("libs/funlink-0.1.1.jar"))
+// Gradle, with funlink-0.1.0.jar in libs/
+implementation(files("libs/funlink-0.1.0.jar"))
 ```
 
 For Maven, install the jar and pom into your local repository first ([how](install.md)).
+
+</div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+Download `funlink-godot-0.1.0.zip` from the release and unpack it into your project, so that `addons/funlink/` sits next to `project.godot`. Godot 4.2 or later; no plugin needs enabling. Godot .NET projects can use the C# library instead.
 
 </div>
 </div>
@@ -103,6 +108,25 @@ try (var funlink = Funlink.announce(announcement)) {
 ```
 
 </div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+```gdscript
+# In an autoload, or any node that lives as long as the game.
+var funlink := FunlinkPeer.new()
+
+func _ready() -> void:
+	funlink.app_id = "my-game"               # fixed name of your game
+	funlink.app_name = "My Game"
+	funlink.app_version = "1.0.0"
+	funlink.services = [{"protocol": "ofs-ws", "endpoint": "ws://127.0.0.1:8080/ofs"}]
+	add_child(funlink)                       # starts announcing
+
+# The node says bye when it leaves the tree or the window closes.
+```
+
+You can also add a **FunlinkPeer** node in the editor and fill in its properties in the inspector.
+
+</div>
 </div>
 
 That is all. A running RustyFunPlayer now shows a **My Player** card: *1.0.0 is running. Connect to follow its playback?*
@@ -159,6 +183,14 @@ funlink.update(Announcement.of("my-player", "My Player",
 ```
 
 </div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+```gdscript
+funlink.services.append({"protocol": "buttplug-ws", "endpoint": "ws://127.0.0.1:12345"})
+funlink.update()
+```
+
+</div>
 </div>
 
 Stop announcing (close or dispose) when you no longer offer any service. Hubs forget an app 15 seconds after its last announcement anyway, so a crash cleans itself up.
@@ -211,6 +243,16 @@ try (var funlink = Funlink.announce(announcement,
 ```
 
 </div>
+<div class="tab" data-tab="godot" data-label="Godot">
+
+```gdscript
+funlink.hubs_changed.connect(func(hubs: Array) -> void:
+	for hub in hubs:
+		if hub.state == "connected":
+			$Status.text = "Connected to " + hub.hub.name)
+```
+
+</div>
 </div>
 
 | State | Meaning |
@@ -220,4 +262,4 @@ try (var funlink = Funlink.announce(announcement,
 | `dismissed` | The user said "Not now"; you won't be offered again until your app restarts. |
 | `unsupported` | The hub cannot use any of your services. |
 
-Next: [choose the right protocol](protocols.md), then [test it](testing.md).
+Next: [choose the right protocol](protocols.md), [test it](testing.md) and [add the badge](badges.md) to your app's page.

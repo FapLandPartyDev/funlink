@@ -283,8 +283,6 @@ try (var live = ofs.liveScript("game.funscript")) {
 | `command` | The player asks you to `change_play`, `change_time` or `change_playbackspeed`. Apply it if you want; the server does not. |
 | `disconnected` | The player left. |
 
-Older RustyFunPlayer and FapLand releases that use the earlier message names (`rfp_hello`, `fapland_set_range`, …) work automatically.
-
 ## Without the library
 
 The protocol is small enough to serve yourself. The rest of this page shows what the OFS server does on the wire.

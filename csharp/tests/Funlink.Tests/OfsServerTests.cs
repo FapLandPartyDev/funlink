@@ -229,13 +229,13 @@ public sealed class OfsServerTests
         var (server, events) = await Start();
         await using var _ = server;
         await using var client = await RawClient.Connect(server.Port);
-        await client.SendText("""{"type":"command","name":"device_hello","data":{"protocol":3,"application":"RustyFunPlayer","version":"0.2.0"}}""");
+        await client.SendText("""{"type":"command","name":"device_hello","data":{"protocol":3,"application":"RustyFunPlayer","version":"0.1.0"}}""");
         var hello = await client.ReceiveEvent("device_hello");
         Assert.Equal(1, hello.GetProperty("protocol").GetInt32());
         Assert.Equal("Test Game", hello.GetProperty("application").GetString());
         Assert.Equal("1.2.3", hello.GetProperty("version").GetString());
         var said = await events.Next<OfsPlayerHello>();
-        Assert.Equal(("RustyFunPlayer", "0.2.0", true), (said.Player.Application, said.Player.Version, said.Player.Extended));
+        Assert.Equal(("RustyFunPlayer", "0.1.0", true), (said.Player.Application, said.Player.Version, said.Player.Extended));
         Assert.Empty(said.Player.Features);
 
         await client.SendText(State);
@@ -277,7 +277,7 @@ public sealed class OfsServerTests
         Assert.Equal(0.2, (await client.ReceiveEvent("fapland_set_range")).GetProperty("minimum").GetDouble());
 
         // A player that also sends the new hello gets the new names.
-        await client.SendText("""{"type":"command","name":"device_hello","data":{"protocol":1,"application":"RustyFunPlayer","version":"0.2.0"}}""");
+        await client.SendText("""{"type":"command","name":"device_hello","data":{"protocol":1,"application":"RustyFunPlayer","version":"0.1.0"}}""");
         await client.ReceiveEvent("device_hello");
         server.SetRange(null, "serial:0", "L0", 0.2, 0.7);
         await client.ReceiveEvent("device_set_range");

@@ -20,15 +20,27 @@ public sealed record HubOptions(string Name, IReadOnlyList<Protocol> Supports)
 
     /// <summary>Accept announces from web pages. Off by default.</summary>
     public bool AllowBrowsers { get; init; }
+
+    /// <summary>
+    /// Also find peers on the local network, over DNS-SD and the Funlink beacon. Off by default; turn it on only when
+    /// the user asks for it. Such peers carry their <see cref="Peer.Address"/>. Show it in the prompt and store
+    /// "always connect" decisions per address and ID, and never act on <c>ext</c> data that names files, programs or
+    /// processes, since it describes another machine.
+    /// </summary>
+    public bool Lan { get; init; }
+
+    /// <summary>Addresses the user entered that get beacon queries by unicast, which reaches peers on other subnets. Needs <see cref="Lan"/>.</summary>
+    public IReadOnlyList<IPAddress>? QueryHosts { get; init; }
 }
 
 /// <summary>An app that announced itself to a hub. Snapshots are immutable.</summary>
 public sealed record Peer : Announcement
 {
-    internal Peer(Announcement record, string session, string? origin, PeerState state, IReadOnlyList<Service> usable) : base(record)
+    internal Peer(Announcement record, string session, string? origin, IPAddress? address, PeerState state, IReadOnlyList<Service> usable) : base(record)
     {
         Session = session;
         Origin = origin;
+        Address = address;
         State = state;
         Usable = usable;
     }
@@ -38,6 +50,12 @@ public sealed record Peer : Announcement
 
     /// <summary>The browser origin that sent the announce, when browsers are allowed.</summary>
     public string? Origin { get; }
+
+    /// <summary>
+    /// For a peer on the local network, the address its records came from, which every endpoint host names.
+    /// <see langword="null"/> for a peer that announced over HTTP on this machine.
+    /// </summary>
+    public IPAddress? Address { get; }
 
     /// <summary>What this hub thinks of the peer.</summary>
     public PeerState State { get; }
@@ -85,6 +103,8 @@ public sealed class FunlinkHub : IAsyncDisposable
     private const long ExpiryMs = 15_000;
     private const long MinGapMs = 200;
     private const int MaxPeers = 64;
+    private const int MaxPerAddress = 8;
+    private const long StatusGapMs = 1000;
     private const int MaxHead = 16 * 1024;
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(5);
     private static readonly Lazy<string?> OwnUid = new(ReadOwnUid);
@@ -99,6 +119,7 @@ public sealed class FunlinkHub : IAsyncDisposable
     // Keeps running hubs reachable, so they serve until disposed even without a reference.
     private static readonly HashSet<FunlinkHub> Running = [];
     private readonly Task _accepting;
+    private readonly LanListener? _lan;
 
     private FunlinkHub(HubOptions options, Action<HubEvent> onEvent, TcpListener listener)
     {
@@ -111,6 +132,7 @@ public sealed class FunlinkHub : IAsyncDisposable
         lock (Running) Running.Add(this);
         _sweep = new Timer(_ => Sweep(), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
         _accepting = AcceptAsync();
+        if (options.Lan) _lan = new LanListener(options.QueryHosts ?? [], OnLanRecord, OnLanBye);
     }
 
     /// <summary>The ports a hub may bind, in order. <c>FUNLINK_PORT</c> replaces them with one port.</summary>
@@ -153,6 +175,12 @@ public sealed class FunlinkHub : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// With <see cref="HubOptions.Lan"/>, asks peers on the local network to announce themselves now, over DNS-SD
+    /// and the beacon, for example when the user asks to search again. Does nothing otherwise.
+    /// </summary>
+    public void Search() => _lan?.Search();
+
     /// <summary>Records what the user did with a peer. <see cref="PeerState.Dismissed"/> lasts until the peer restarts.</summary>
     /// <returns>The new snapshot, or <see langword="null"/> when the peer is gone.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="state"/> is <see cref="PeerState.Unsupported"/>, which the hub computes.</exception>
@@ -161,8 +189,8 @@ public sealed class FunlinkHub : IAsyncDisposable
         if (state is PeerState.Unsupported or < PeerState.Available or > PeerState.Unsupported) throw new ArgumentOutOfRangeException(nameof(state));
         lock (_entries)
         {
-            if (!_entries.TryGetValue(Key(peer.Origin, peer.Id), out var entry) || entry.Peer.Session != peer.Session) return null;
-            var next = Snapshot(entry.Peer, entry.Peer.Session, entry.Peer.Origin, state);
+            if (!_entries.TryGetValue(Key(peer), out var entry) || entry.Peer.Session != peer.Session) return null;
+            var next = Snapshot(entry.Peer, entry.Peer.Session, entry.Peer.Origin, entry.Peer.Address, state);
             if (next.State != entry.Peer.State)
             {
                 entry.Peer = next;
@@ -179,6 +207,7 @@ public sealed class FunlinkHub : IAsyncDisposable
         _stop.Cancel();
         lock (Running) Running.Remove(this);
         _listener.Stop();
+        _lan?.Dispose();
         await _sweep.DisposeAsync().ConfigureAwait(false);
         await _accepting.ConfigureAwait(false);
         _stop.Dispose();
@@ -188,16 +217,119 @@ public sealed class FunlinkHub : IAsyncDisposable
     {
         public Peer Peer = peer;
         public long Seen = seen;
+        // Local network entries only: ext from the beacon, when each transport last delivered a record, and the last status sent.
+        public IReadOnlyDictionary<string, JsonElement>? BeaconExt;
+        public long BeaconSeen = long.MinValue / 2;
+        public long MdnsSeen = long.MinValue / 2;
+        public long StatusSent = long.MinValue / 2;
     }
 
     private sealed record Response(int Status, List<KeyValuePair<string, string>> Headers, byte[]? Body = null);
 
-    private static string Key(string? origin, string id) => $"{origin}\n{id}";
+    // Loopback peers are keyed by origin and ID, local network peers by address and ID; the prefixes keep them apart.
+    private static string Key(string? origin, string id) => $"http\n{origin}\n{id}";
 
-    private Peer Snapshot(Announcement record, string session, string? origin, PeerState state)
+    private static string LanKey(IPAddress address, string id) => $"lan\n{address}\n{id}";
+
+    private static string Key(Peer peer) => peer.Address is { } address ? LanKey(address, peer.Id) : Key(peer.Origin, peer.Id);
+
+    private Peer Snapshot(Announcement record, string session, string? origin, IPAddress? address, PeerState state)
     {
         var usable = record.Services.Where(service => _supported.Contains(service.Protocol)).ToArray();
-        return new Peer(record, session, origin, usable.Length == 0 ? PeerState.Unsupported : state == PeerState.Unsupported ? PeerState.Available : state, usable);
+        return new Peer(record, session, origin, address, usable.Length == 0 ? PeerState.Unsupported : state == PeerState.Unsupported ? PeerState.Available : state, usable);
+    }
+
+    /// <summary>Stores a record: a new entry, a restart or an update. Call with <see cref="_entries"/> locked.</summary>
+    private Peer Apply(string key, Entry? entry, Announcement record, string session, string? origin, IPAddress? address, long now)
+    {
+        if (entry is null || entry.Peer.Session != session)
+        {
+            var peer = Snapshot(record, session, origin, address, PeerState.Available);
+            _entries[key] = new Entry(peer, now);
+            if (entry is not null) Emit(new PeerLost(entry.Peer, LostReason.Restarted));
+            Emit(new PeerFound(peer));
+            return peer;
+        }
+        var next = Snapshot(record, session, origin, address, entry.Peer.State);
+        entry.Seen = now;
+        if (Fingerprint(next) != Fingerprint(entry.Peer))
+        {
+            entry.Peer = next;
+            Emit(new PeerUpdated(next));
+        }
+        return next;
+    }
+
+    private void OnLanRecord(LanHeard heard)
+    {
+        byte[]? status;
+        lock (_entries) status = StoreLanRecord(heard);
+        if (status is not null && heard.ReplyTo is { } replyTo) _lan?.Send(status, replyTo);
+    }
+
+    /// <summary>Stores a local network record. Call with <see cref="_entries"/> locked. Returns the status to send back.</summary>
+    private byte[]? StoreLanRecord(LanHeard heard)
+    {
+        var (source, record, session, replyTo) = heard;
+        if (_stop.IsCancellationRequested) return null;
+        // The same launch announcing over loopback HTTP is the same app on this machine.
+        if (_entries.Values.Any(e => e.Peer.Address is null && e.Peer.Id == record.Id && e.Peer.Session == session)) return null;
+        var key = LanKey(source, record.Id);
+        var now = Environment.TickCount64;
+        _entries.TryGetValue(key, out var entry);
+        // The same launch heard from another address, such as over a second interface, is only a sign of life of the
+        // entry that already exists.
+        if (entry is null || entry.Peer.Session != session)
+        {
+            var first = _entries.Values.FirstOrDefault(e => e.Peer.Address is not null && e.Peer.Id == record.Id && e.Peer.Session == session);
+            if (first is not null)
+            {
+                first.Seen = now;
+                // A beacon announce still gets its status, which reports the entry's state.
+                if (replyTo is null || now - first.StatusSent < StatusGapMs) return null;
+                first.StatusSent = now;
+                return Beacon.StatusDatagram(record.Id, session, Info, _supported, first.Peer.State);
+            }
+        }
+        // The 200 ms gap applies per transport, so the DNS-SD copy of a record does not hide the beacon copy, which
+        // carries ext and gets the status.
+        if (entry is not null && now - (replyTo is null ? entry.MdnsSeen : entry.BeaconSeen) < MinGapMs) return null;
+        if (entry is null)
+        {
+            var lan = _entries.Values.Where(e => e.Peer.Address is not null).ToArray();
+            if (lan.Length >= MaxPeers || lan.Count(e => e.Peer.Address!.Equals(source)) >= MaxPerAddress) return null;
+        }
+        var sameLaunch = entry is not null && entry.Peer.Session == session;
+        IReadOnlyDictionary<string, JsonElement>? ext;
+        if (replyTo is not null) ext = record.Ext;
+        else ext = sameLaunch ? entry!.BeaconExt : null;
+        var peer = Apply(key, entry, record with { Ext = ext }, session, null, source, now);
+        var stored = _entries[key];
+        if (replyTo is not null)
+        {
+            stored.BeaconExt = record.Ext;
+            stored.BeaconSeen = now;
+        }
+        else
+        {
+            stored.MdnsSeen = now;
+            if (!sameLaunch) stored.BeaconExt = null;
+        }
+        if (replyTo is null || now - stored.StatusSent < StatusGapMs) return null;
+        stored.StatusSent = now;
+        return Beacon.StatusDatagram(record.Id, session, Info, _supported, peer.State);
+    }
+
+    private void OnLanBye(IPAddress _, string id, string session)
+    {
+        lock (_entries)
+        {
+            // A bye from any address the launch was heard from removes its entry.
+            var (key, entry) = _entries.FirstOrDefault(e => e.Value.Peer.Address is not null && e.Value.Peer.Id == id && e.Value.Peer.Session == session);
+            if (entry is null) return;
+            _entries.Remove(key);
+            Emit(new PeerLost(entry.Peer, LostReason.Bye));
+        }
     }
 
     private void Emit(HubEvent e)
@@ -219,7 +351,17 @@ public sealed class FunlinkHub : IAsyncDisposable
         {
             foreach (var (key, entry) in _entries.ToArray())
             {
-                if (now - entry.Seen <= ExpiryMs) continue;
+                if (now - entry.Seen <= ExpiryMs)
+                {
+                    // Ext from the beacon lasts as long as the beacon record.
+                    if (entry.BeaconExt is not null && now - entry.BeaconSeen > ExpiryMs)
+                    {
+                        entry.BeaconExt = null;
+                        entry.Peer = Snapshot(entry.Peer with { Ext = null }, entry.Peer.Session, null, entry.Peer.Address, entry.Peer.State);
+                        Emit(new PeerUpdated(entry.Peer));
+                    }
+                    continue;
+                }
                 _entries.Remove(key);
                 Emit(new PeerLost(entry.Peer, LostReason.Expired));
             }
@@ -303,7 +445,7 @@ public sealed class FunlinkHub : IAsyncDisposable
         if (method != "POST" || !known) throw new FunlinkException(FunlinkErrorCode.NotFound, "unknown path");
 
         using var body = await ReadJsonAsync(stream, fields, buffered, token).ConfigureAwait(false);
-        var key = $"{origin}\n";
+        var key = $"http\n{origin}\n";
         if (path == "/funlink/v1/bye")
         {
             var root = body.RootElement;
@@ -330,24 +472,16 @@ public sealed class FunlinkHub : IAsyncDisposable
             var now = Environment.TickCount64;
             _entries.TryGetValue(key + record.Id, out var entry);
             if (entry is not null && now - entry.Seen < MinGapMs) throw new FunlinkException(FunlinkErrorCode.RateLimited, "announces are too frequent");
-            if (entry is null && _entries.Count >= MaxPeers) throw new FunlinkException(FunlinkErrorCode.RateLimited, "too many peers");
-
-            if (entry is null || entry.Peer.Session != recordSession)
+            if (entry is null && _entries.Values.Count(e => e.Peer.Address is null) >= MaxPeers)
             {
-                peer = Snapshot(record, recordSession, origin, PeerState.Available);
-                _entries[key + record.Id] = new Entry(peer, now);
-                if (entry is not null) Emit(new PeerLost(entry.Peer, LostReason.Restarted));
-                Emit(new PeerFound(peer));
+                throw new FunlinkException(FunlinkErrorCode.RateLimited, "too many peers");
             }
-            else
+            peer = Apply(key + record.Id, entry, record, recordSession, origin, null, now);
+            // A local network record of this launch, heard before this announce, is the same app.
+            foreach (var (lanKey, lan) in _entries.Where(e => e.Value.Peer.Address is not null && e.Value.Peer.Id == record.Id && e.Value.Peer.Session == recordSession).ToArray())
             {
-                peer = Snapshot(record, recordSession, origin, entry.Peer.State);
-                entry.Seen = now;
-                if (Fingerprint(peer) != Fingerprint(entry.Peer))
-                {
-                    entry.Peer = peer;
-                    Emit(new PeerUpdated(peer));
-                }
+                _entries.Remove(lanKey);
+                Emit(new PeerLost(lan.Peer, LostReason.Bye));
             }
         }
         var reply = new WireReply(Info, _supported, Validation.Wire(peer.State));

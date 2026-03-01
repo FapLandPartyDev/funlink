@@ -135,12 +135,12 @@ class OfsTest {
     void speaksTheExtension() throws Exception {
         try (var ofs = serve(local()); var client = WsClient.connect(ofs.port(), "/ofs")) {
             client.sendText(command("device_hello",
-                    Map.of("protocol", 2, "application", "RustyFunPlayer", "version", "0.2.0")));
+                    Map.of("protocol", 2, "application", "RustyFunPlayer", "version", "0.1.0")));
             assertEquals(event("device_hello", Map.of("protocol", 1L, "application", "My Game", "version", "1.0.0")),
                     client.readMessage());
             var hello = next(OfsEvent.Hello.class);
             assertEquals(Optional.of("RustyFunPlayer"), hello.player().application());
-            assertEquals(Optional.of("0.2.0"), hello.player().version());
+            assertEquals(Optional.of("0.1.0"), hello.player().version());
             assertTrue(hello.player().extended());
 
             client.sendText(command("device_state", STATE));

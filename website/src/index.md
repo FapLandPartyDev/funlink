@@ -1,4 +1,5 @@
 <div class="hero">
+<img class="logo" src="logo.svg" width="128" height="128" alt="">
 <h1>Funlink</h1>
 <p class="tagline">Let device players, games and script apps on the same computer find each other. One call to announce, one click for the user to connect.</p>
 <p class="cta">
@@ -38,14 +39,15 @@ The documentation was generated with AI assistance and has been thoroughly proof
 
 ## Libraries
 
-Four small libraries implement both roles, validate everything and handle timers, rate limits, expiry and goodbyes. All speak the same wire format and are tested against each other.
+Four small libraries implement both roles, validate everything and handle timers, rate limits, expiry and goodbyes. All speak the same wire format and are tested against each other. The C library and the Godot add-on are peers only.
 
 | Language | [Install](install.md) | Runtime dependencies |
 | --- | --- | --- |
-| TypeScript / JavaScript | `funlink-0.1.1.tgz` from the release | none (Node.js 20+, Electron) |
-| Rust | git dependency on tag `v0.1.1` | `serde`, `serde_json`, `getrandom` |
-| C# / .NET | `Funlink.0.1.1.nupkg` from the release | none (.NET 8+, AOT friendly) |
-| Java | `funlink-0.1.1.jar` from the release | none (Java 17+) |
+| TypeScript / JavaScript | `funlink-0.1.0.tgz` from the release | none (Node.js 20+, Electron) |
+| Rust | git dependency on tag `v0.1.0` | `serde`, `serde_json`, `getrandom` |
+| C# / .NET | `Funlink.0.1.0.nupkg` from the release | none (.NET 8+, AOT friendly) |
+| Java | `funlink-0.1.0.jar` from the release | none (Java 17+) |
+| Godot (GDScript, peer only) | `funlink-godot-0.1.0.zip` from the release | none (Godot 4.2+) |
 
 The libraries are not on public package registries: they install from the [GitHub release](https://github.com/FapLandPartyDev/funlink/releases) or from git.
 

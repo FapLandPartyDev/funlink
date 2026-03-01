@@ -5,7 +5,7 @@ Node.js 20+ and Electron: tell other apps on this machine what your app offers,
 or find the apps that offer something you can use. No dependencies.
 
 ```sh
-npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
+npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz
 ```
 
 The package is not on the npm registry; see the [install guide](https://faplandpartydev.github.io/funlink/install.html).
@@ -55,6 +55,42 @@ announcement, reports restarts and rejects requests from web pages and, on
 Linux, from other users. `dismissed` lasts until the app restarts.
 
 Hubs, announcements and OFS servers are `AsyncDisposable`, so `await using` works too.
+
+## Local network
+
+Apps on other machines, such as a Wi-Fi device or a player on a Steam Deck,
+can be found too, over DNS-SD (Bonjour, Avahi) and the Funlink UDP beacon.
+Both sides opt in:
+
+```ts
+// Peer: services must listen on a network interface, not only on 127.0.0.1.
+const funlink = announce(
+  { id: "my-device", name: "My Device", services: [{ protocol: "tcode-udp", endpoint: "udp://127.0.0.1:8000" }] },
+  { lan: true },
+);
+
+// Hub:
+const hub = await startHub({
+  name: "My Player",
+  supports: ["tcode-udp"],
+  lan: true,
+  queryHosts: ["10.0.5.20"], // optional: devices on other subnets
+  onEvent: (event) => console.log(event.type, event.peer.address, event.peer.usable[0]?.endpoint),
+});
+hub.search(); // when the user asks to search again
+```
+
+The peer keeps announcing over loopback HTTP and also sends the record,
+without its icon and with endpoint hosts `0.0.0.0`, as an mDNS service
+`_funlink._udp.local` and as a beacon on UDP port 37420. `unix` and `serial`
+services are left out, and a record that does not fit in 1200 bytes throws a
+`FunlinkError`. Hubs on the network appear in `funlink.hubs` like local ones.
+
+The hub accepts only private, link-local and loopback sources, replaces every
+endpoint host with the sender's address and sets `peer.address` to it; peers
+on this machine have no `address`. Show the address to the user and store
+"always connect" decisions per address and `id`. `FUNLINK_LAN_PORT` replaces
+the beacon port for tests.
 
 ## Serve scripts to a device player (ofs-ws-extended)
 

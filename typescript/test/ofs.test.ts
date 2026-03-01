@@ -272,8 +272,8 @@ test("an extended player says hello, reports devices and takes range edits", asy
   const events: OfsEvent[] = [];
   await using ofs = await serveOfs({ id: uid(), name: "Game", version: "1.2.3", announce: false, onEvent: (e) => events.push(e) });
   const client = await RawClient.open(ofs.port);
-  client.command("device_hello", { protocol: 3, application: "RustyFunPlayer", version: "0.2.0" });
-  client.command("rfp_hello", { protocol: 1, application: "RustyFunPlayer", version: "0.2.0" });
+  client.command("device_hello", { protocol: 3, application: "RustyFunPlayer", version: "0.1.0" });
+  client.command("rfp_hello", { protocol: 1, application: "RustyFunPlayer", version: "0.1.0" });
   assert.deepEqual(await client.message(), {
     type: "event",
     name: "device_hello",
@@ -281,7 +281,7 @@ test("an extended player says hello, reports devices and takes range edits", asy
   });
   const hello = await waitFor(() => events.find((e) => e.type === "hello"));
   assert.equal(hello.player.application, "RustyFunPlayer");
-  assert.equal(hello.player.version, "0.2.0");
+  assert.equal(hello.player.version, "0.1.0");
   assert.equal(hello.player.extended, true);
 
   client.command("device_state", state);

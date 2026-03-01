@@ -38,9 +38,18 @@ public final class Hub implements AutoCloseable {
     // Oversized bodies are read up to this size so that the client sees the 413.
     private static final int MAX_DRAIN = 1024 * 1024;
 
+    private static final int MAX_LAN_PEERS = 64;
+    private static final int MAX_LAN_PEERS_PER_ADDRESS = 8;
+    private static final long STATUS_GAP_NS = TimeUnit.SECONDS.toNanos(1);
+
     private static final class Entry {
         Peer peer;
         long seen;
+        // For local network peers: when each transport was last heard (null: never), and the beacon's ext.
+        Long lastBeacon;
+        Long lastMdns;
+        Long lastStatus;
+        Map<String, Object> beaconExt;
 
         Entry(Peer peer, long seen) {
             this.peer = peer;
@@ -58,6 +67,7 @@ public final class Hub implements AutoCloseable {
     private final ScheduledExecutorService sweeper = Executors.newSingleThreadScheduledExecutor(Hub::daemon);
     private final HttpServer server;
     private final int port;
+    private final LanHub lan;
 
     Hub(HubOptions options, Consumer<HubEvent> onEvent) {
         this.info = new HubInfo(options.id().orElseGet(() -> UUID.randomUUID().toString()), options.name(), options.version());
@@ -70,6 +80,17 @@ public final class Hub implements AutoCloseable {
         server.setExecutor(workers);
         server.start();
         sweeper.scheduleAtFixedRate(this::sweep, 1, 1, TimeUnit.SECONDS);
+        this.lan = options.lan() ? new LanHub(new LanHub.Listener() {
+            @Override
+            public byte[] record(Map<?, ?> record, InetAddress from, boolean beacon) {
+                return lanRecord(record, from, beacon);
+            }
+
+            @Override
+            public void bye(String id, String session, InetAddress from) {
+                lanBye(id, session, from);
+            }
+        }, options.queryHosts()) : null;
     }
 
     private static Thread daemon(Runnable runnable) {
@@ -103,9 +124,10 @@ public final class Hub implements AutoCloseable {
      */
     public synchronized Optional<Peer> setState(Peer peer, PeerState state) {
         if (state == PeerState.UNSUPPORTED) throw new IllegalArgumentException("unsupported is computed by the hub");
-        var entry = entries.get(key(peer.origin(), peer.id()));
+        var entry = entries.get(key(peer));
         if (entry == null || !entry.peer.session().equals(peer.session())) return Optional.empty();
-        var next = snapshot(entry.peer.id(), entry.peer.session(), announcement(entry.peer), peer.origin(), state);
+        var next = snapshot(entry.peer.id(), entry.peer.session(), announcement(entry.peer), peer.origin(),
+                entry.peer.address(), state);
         if (next.state() != entry.peer.state()) {
             entry.peer = next;
             emit(new HubEvent.Updated(next));
@@ -113,9 +135,18 @@ public final class Hub implements AutoCloseable {
         return Optional.of(next);
     }
 
+    /**
+     * Searches the local network now: sends a DNS-SD query, and a beacon query to the multicast group, the
+     * broadcast address and the query hosts. Does nothing unless {@link HubOptions#lan()} is on.
+     */
+    public void search() {
+        if (lan != null) lan.search();
+    }
+
     /** Stops the hub. Peers are forgotten without events. */
     @Override
     public void close() {
+        if (lan != null) lan.close();
         sweeper.shutdownNow();
         server.stop(0);
         workers.shutdownNow();
@@ -136,20 +167,29 @@ public final class Hub implements AutoCloseable {
     }
 
     private static String key(Optional<String> origin, String id) {
-        return origin.orElse("") + "\n" + id;
+        return "h" + origin.orElse("") + "\n" + id;
+    }
+
+    private static String lanKey(InetAddress address, String id) {
+        return "l" + address.getHostAddress() + "\n" + id;
+    }
+
+    private static String key(Peer peer) {
+        return peer.address().map(address -> lanKey(address, peer.id())).orElseGet(() -> key(peer.origin(), peer.id()));
     }
 
     private static Announcement announcement(Peer peer) {
         return new Announcement(peer.id(), peer.name(), peer.version(), peer.icon(), peer.services(), peer.ext());
     }
 
-    private Peer snapshot(String id, String session, Announcement record, Optional<String> origin, PeerState state) {
+    private Peer snapshot(String id, String session, Announcement record, Optional<String> origin,
+            Optional<InetAddress> address, PeerState state) {
         var usable = record.services().stream().filter(service -> supported.contains(service.protocol())).toList();
         var next = usable.isEmpty()
                 ? PeerState.UNSUPPORTED
                 : state == PeerState.UNSUPPORTED ? PeerState.AVAILABLE : state;
         return new Peer(id, session, record.name(), record.version(), record.icon(), record.services(), record.ext(),
-                origin, next, usable);
+                origin, address, next, usable);
     }
 
     private void emit(HubEvent event) {
@@ -164,7 +204,135 @@ public final class Hub implements AutoCloseable {
             if (now - entry.seen > EXPIRY_NS) {
                 iterator.remove();
                 emit(new HubEvent.Lost(entry.peer, LostReason.EXPIRED));
+            } else if (entry.beaconExt != null && now - entry.lastBeacon > EXPIRY_NS) {
+                // Only DNS-SD still hears this peer, so the beacon's ext is gone.
+                entry.beaconExt = null;
+                var record = announcement(entry.peer);
+                var next = snapshot(entry.peer.id(), entry.peer.session(),
+                        new Announcement(record.id(), record.name(), record.version(), record.icon(), record.services(),
+                                Map.of()),
+                        entry.peer.origin(), entry.peer.address(), entry.peer.state());
+                if (!next.equals(entry.peer)) {
+                    entry.peer = next;
+                    emit(new HubEvent.Updated(next));
+                }
             }
+        }
+    }
+
+    /** The fields of a hub's answer to an announce. */
+    private Map<String, Object> reply(PeerState state) {
+        var reply = new LinkedHashMap<String, Object>();
+        var hub = new LinkedHashMap<String, Object>();
+        hub.put("id", info.id());
+        hub.put("name", info.name());
+        info.version().ifPresent(version -> hub.put("version", version));
+        reply.put("hub", hub);
+        reply.put("supported", supported.stream().map(Protocol::name).toList());
+        reply.put("state", state.wire());
+        return reply;
+    }
+
+    /** Handles a record heard on the local network and returns the {@code status} to send back, or null. */
+    private byte[] lanRecord(Map<?, ?> raw, InetAddress address, boolean beacon) {
+        Wire.Parsed record;
+        try {
+            record = Wire.parseLan(raw, address);
+        } catch (FunlinkException e) {
+            return null;
+        }
+        var id = record.announcement().id();
+        var session = record.session();
+        PeerState state;
+        synchronized (this) {
+            // A peer on this machine that also announces over HTTP is listed once, as the HTTP peer.
+            if (entries.values().stream().anyMatch(e -> e.peer.address().isEmpty()
+                    && e.peer.id().equals(id)
+                    && e.peer.session().equals(session))) {
+                return null;
+            }
+            var key = lanKey(address, id);
+            long now = System.nanoTime();
+            var entry = entries.get(key);
+            // The same launch heard from another address, such as over a second interface, is only a sign of
+            // life of the entry that already exists.
+            if (entry == null || !entry.peer.session().equals(session)) {
+                var first = entries.values().stream()
+                        .filter(e -> e.peer.address().isPresent()
+                                && e.peer.id().equals(id)
+                                && e.peer.session().equals(session))
+                        .findFirst();
+                if (first.isPresent()) {
+                    var alias = first.get();
+                    alias.seen = now;
+                    // A beacon announce still gets its status, which reports the entry's state.
+                    if (!beacon || (alias.lastStatus != null && now - alias.lastStatus < STATUS_GAP_NS)) return null;
+                    alias.lastStatus = now;
+                    return status(id, session, alias.peer.state());
+                }
+            }
+            if (entry != null) {
+                var last = beacon ? entry.lastBeacon : entry.lastMdns;
+                if (last != null && now - last < MIN_GAP_NS) return null;
+            } else {
+                long lanPeers = entries.values().stream().filter(e -> e.peer.address().isPresent()).count();
+                long fromAddress = entries.values().stream()
+                        .filter(e -> e.peer.address().equals(Optional.of(address)))
+                        .count();
+                if (lanPeers >= MAX_LAN_PEERS || fromAddress >= MAX_LAN_PEERS_PER_ADDRESS) return null;
+            }
+            boolean fresh = entry == null || !entry.peer.session().equals(session);
+            var target = fresh ? new Entry(null, now) : entry;
+            target.seen = now;
+            var announcement = record.announcement();
+            if (beacon) {
+                target.lastBeacon = now;
+                target.beaconExt = announcement.ext();
+            } else {
+                target.lastMdns = now;
+                announcement = new Announcement(announcement.id(), announcement.name(), announcement.version(),
+                        Optional.empty(), announcement.services(),
+                        target.beaconExt == null ? Map.of() : target.beaconExt);
+            }
+            if (fresh) {
+                target.peer = snapshot(id, session, announcement, Optional.empty(), Optional.of(address),
+                        PeerState.AVAILABLE);
+                entries.put(key, target);
+                if (entry != null) emit(new HubEvent.Lost(entry.peer, LostReason.RESTARTED));
+                emit(new HubEvent.Found(target.peer));
+            } else {
+                var peer = snapshot(id, session, announcement, Optional.empty(), Optional.of(address),
+                        entry.peer.state());
+                if (!peer.equals(entry.peer)) {
+                    entry.peer = peer;
+                    emit(new HubEvent.Updated(peer));
+                }
+            }
+            if (!beacon || (target.lastStatus != null && now - target.lastStatus < STATUS_GAP_NS)) return null;
+            target.lastStatus = now;
+            state = target.peer.state();
+        }
+        return status(id, session, state);
+    }
+
+    private byte[] status(String id, String session, PeerState state) {
+        var fields = new LinkedHashMap<String, Object>();
+        fields.put("id", id);
+        fields.put("session", session);
+        fields.putAll(reply(state));
+        return Beacon.encode(Beacon.STATUS, fields);
+    }
+
+    /** A bye from any address the launch was heard from removes its entry. */
+    private synchronized void lanBye(String id, String session, InetAddress address) {
+        var found = entries.entrySet().stream()
+                .filter(e -> e.getValue().peer.address().isPresent()
+                        && e.getValue().peer.id().equals(id)
+                        && e.getValue().peer.session().equals(session))
+                .findFirst();
+        if (found.isPresent()) {
+            entries.remove(found.get().getKey());
+            emit(new HubEvent.Lost(found.get().getValue().peer, LostReason.BYE));
         }
     }
 
@@ -209,15 +377,7 @@ public final class Hub implements AutoCloseable {
             return;
         }
         var state = announce(Wire.parse(body, true), origin);
-        var reply = new LinkedHashMap<String, Object>();
-        var hub = new LinkedHashMap<String, Object>();
-        hub.put("id", info.id());
-        hub.put("name", info.name());
-        info.version().ifPresent(version -> hub.put("version", version));
-        reply.put("hub", hub);
-        reply.put("supported", supported.stream().map(Protocol::name).toList());
-        reply.put("state", state.wire());
-        send(exchange, 200, Json.write(reply));
+        send(exchange, 200, Json.write(reply(state)));
     }
 
     private synchronized void bye(Object body, Optional<String> origin) {
@@ -238,17 +398,29 @@ public final class Hub implements AutoCloseable {
         if (entry != null && now - entry.seen < MIN_GAP_NS) {
             throw new FunlinkException(ErrorCode.RATE_LIMITED, "announces are too frequent");
         }
-        if (entry == null && entries.size() >= MAX_PEERS) {
+        if (entry == null && entries.values().stream().filter(e -> e.peer.address().isEmpty()).count() >= MAX_PEERS) {
             throw new FunlinkException(ErrorCode.RATE_LIMITED, "too many peers");
         }
         if (entry == null || !entry.peer.session().equals(record.session())) {
-            var peer = snapshot(id, record.session(), record.announcement(), origin, PeerState.AVAILABLE);
+            var peer = snapshot(id, record.session(), record.announcement(), origin, Optional.empty(),
+                    PeerState.AVAILABLE);
+            // The same launch heard on the local network first is now listed as this peer.
+            var copies = entries.values().iterator();
+            while (copies.hasNext()) {
+                var copy = copies.next();
+                if (copy.peer.address().isPresent()
+                        && copy.peer.id().equals(id)
+                        && copy.peer.session().equals(record.session())) {
+                    copies.remove();
+                    emit(new HubEvent.Lost(copy.peer, LostReason.BYE));
+                }
+            }
             entries.put(key, new Entry(peer, now));
             if (entry != null) emit(new HubEvent.Lost(entry.peer, LostReason.RESTARTED));
             emit(new HubEvent.Found(peer));
             return peer.state();
         }
-        var peer = snapshot(id, record.session(), record.announcement(), origin, entry.peer.state());
+        var peer = snapshot(id, record.session(), record.announcement(), origin, Optional.empty(), entry.peer.state());
         entry.seen = now;
         if (!peer.equals(entry.peer)) {
             entry.peer = peer;

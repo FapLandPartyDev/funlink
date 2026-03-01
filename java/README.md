@@ -10,17 +10,17 @@ The library is not on Maven Central. Download the jars and the pom from the
 [release](https://github.com/FapLandPartyDev/funlink/releases).
 
 Maven: install them into your local repository, then depend on
-`io.github.faplandpartydev:funlink:0.1.1` as usual.
+`io.github.faplandpartydev:funlink:0.1.0` as usual.
 
 ```sh
-mvn install:install-file -Dfile=funlink-0.1.1.jar -DpomFile=funlink-0.1.1.pom \
-  -Dsources=funlink-0.1.1-sources.jar -Djavadoc=funlink-0.1.1-javadoc.jar
+mvn install:install-file -Dfile=funlink-0.1.0.jar -DpomFile=funlink-0.1.0.pom \
+  -Dsources=funlink-0.1.0-sources.jar -Djavadoc=funlink-0.1.0-javadoc.jar
 ```
 
 Gradle, with the jar in `libs/`:
 
 ```kotlin
-implementation(files("libs/funlink-0.1.1.jar"))
+implementation(files("libs/funlink-0.1.0.jar"))
 ```
 
 The JPMS module is `io.github.faplandpartydev.funlink`.
@@ -80,6 +80,50 @@ of each peer.
 Callbacks run on background threads, one at a time. Exceptions they throw go
 to the thread's uncaught exception handler and do not stop the library.
 
+## Local network
+
+Both sides can also use the local network, so that a hub finds a device or
+player on another machine. It is off by default on both sides; turn it on only
+when the user asks for it.
+
+```java
+// Peer: also announce over DNS-SD (_funlink._udp.local) and the Funlink beacon.
+try (var peer = Funlink.announcer(announcement).lan(true).onHubs(System.out::println).start()) {
+    // ...
+}
+
+// Hub: also listen there, and query addresses the user entered (other subnets).
+var options = HubOptions.of("My Player", Protocol.TCODE_UDP)
+        .withLan(true)
+        .withQueryHosts(InetAddress.getByName("192.168.2.40"));
+try (var hub = Funlink.hub(options, event -> {
+    var peer = event.peer();
+    peer.address().ifPresent(address -> System.out.println(peer.name() + " at " + address));
+})) {
+    hub.search(); // query again now, for a "Search" button
+}
+```
+
+The peer writes every endpoint host as `0.0.0.0`, leaves out the icon and
+`unix`/`serial` services, and sends `ext` only in the beacon; its services
+must listen on a network interface, where anyone on the network can reach
+them. A local network record over 1200 bytes, a TXT string over 255 bytes or a
+feature with a comma throws `FunlinkException` at once. Hubs answer with a
+`status` datagram, which shows up in `peer.hubs()` like an HTTP answer.
+
+The hub replaces each endpoint host with the packet's source address, which
+`Peer.address()` reports (empty for peers on this machine). It accepts only
+loopback, private and link-local sources, merges DNS-SD and the beacon into
+one entry per address and ID, keeps at most 64 such peers (8 per address),
+forgets them after 15 seconds or at their goodbye, and lists a peer that also
+announces over loopback HTTP only once. Show the address to the user and
+store their decisions per address and ID, and never act on `ext` data that
+names files or programs. If a port cannot be bound, that transport stays off.
+
+Tests can set `FUNLINK_LAN_PORT` (or the system property `funlink.lanPort`)
+for the beacon port, `funlink.mdnsPort` for the multicast DNS port and
+`funlink.lanLoopback=true` to use only loopback interfaces.
+
 ## Serve scripts to a device player (ofs-ws-extended)
 
 A game, video wrapper or editor can let a device player such as
@@ -114,10 +158,9 @@ serves plain `ofs-ws`.
 
 Players that connect get the current media, duration, scripts, speed,
 playback state and time at once, and every later change. `ofs.players()`
-lists them with their latest `DeviceState`. Earlier FapLand names
-(`rfp_hello`, `fapland_hello`, ...) are understood. Browsers, other users on
-Linux, more than 16 players and messages over 256 KiB are refused. Setters may
-be called from any thread; invalid arguments throw `FunlinkException` with
+lists them with their latest `DeviceState`. Browsers, other users on Linux, more
+than 16 players and messages over 256 KiB are refused. Setters may be called
+from any thread; invalid arguments throw `FunlinkException` with
 `INVALID_ARGUMENT`. Events arrive one at a time on a background thread.
 
 ### Live scripts

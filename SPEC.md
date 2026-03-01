@@ -168,6 +168,181 @@ When an `Origin` header is present, the hub MUST show that origin in the
 prompt and MUST store "always connect" decisions per origin and `id`, never per
 `id` alone. A hub MAY reject all browser origins.
 
+## Local network
+
+Everything above happens on one machine. A peer on another machine of the
+local network, such as a TCode device with Wi-Fi or a player on a Steam Deck,
+announces the same record through two transports instead:
+
+- **DNS-SD over multicast DNS** (RFC 6762 and RFC 6763), the standard that
+  Bonjour and Avahi implement, under the service type `_funlink._udp.local`.
+- **The Funlink beacon**: the record as JSON in a UDP datagram on port 37420,
+  sent to a multicast group and as a broadcast.
+
+Hubs that support the local network listen on both and merge what they hear.
+A peer MAY use either transport or both; small firmware may prefer the beacon,
+which needs no DNS stack, and DNS-SD makes the peer visible in standard
+browsers such as `avahi-browse` or Bonjour Browser.
+
+Discovery on the local network is a separate choice on both sides. A hub
+MUST NOT listen on the local network unless its user turned that on, and a
+peer announces there only when the application asks for it.
+
+### Endpoints
+
+A peer does not know which of its addresses a hub reaches it by, so it writes
+the host of each endpoint as `0.0.0.0`, such as `ws://0.0.0.0:8080/ofs`. A hub
+MUST replace the host of every endpoint with the source address of the packet
+that carried the record, whatever host the record names. A record therefore
+cannot point a hub at another machine. An IPv6 source address is written in
+brackets, with a zone as in RFC 6874, such as `ws://[fe80::1%25eth0]:8080/`.
+
+Services whose scheme does not name a network socket, such as `unix` or
+`serial`, MUST be dropped; a record without other services is ignored. The
+services of a local network record listen on a network interface, so anyone
+on the network can connect to them, and peers SHOULD protect them
+accordingly.
+
+### Record limits
+
+A local network record is the record of [Announce](#record) with these
+differences:
+
+- It has no `icon`.
+- Over DNS-SD it has no `ext` either.
+- The whole record, encoded as described below, fits in 1200 bytes.
+
+### DNS-SD
+
+A peer registers one instance of `_funlink._udp.local`:
+
+- **Instance name**: the display name, cut to at most 54 bytes at a character
+  boundary, a space and the first 8 characters of the session, such as
+  `Stroker f3a91c0e`. Hubs ignore instance names.
+- **SRV**: target `funlink-<session>.local`, with an A record of each of the
+  peer's IPv4 addresses. The port is the port of the first service. Hubs
+  ignore the target and the port.
+- **TXT**, with `v` first. Hubs accept the other keys in any order.
+
+| Key | Required | Value |
+| --- | --- | --- |
+| `v` | yes | `1` |
+| `id` | yes | The record's `id`. |
+| `s` | yes | The record's `session`. |
+| `n` | yes | The record's `name`. |
+| `ver` | no | The record's `version`. |
+| `p0` to `p7` | `p0` | Service N as its protocol, a space and its endpoint, such as `ofs-ws ws://0.0.0.0:8080/ofs`. |
+| `f0` to `f7` | no | The features of service N, separated by commas. |
+
+Services are numbered from 0 without gaps; a hub stops at the first missing
+`p<N>`. Each `key=value` string is at most 255 bytes, as DNS requires, and
+the TXT data is at most 1200 bytes. Features MUST NOT contain commas in a
+record announced over DNS-SD.
+
+Timing:
+
+- PTR, SRV and TXT records SHOULD have a TTL of 15 seconds and A records
+  one of 120 seconds. Hubs do not rely on other TTLs than 0, so the defaults
+  of an existing mDNS stack also work.
+- A peer announces its records unsolicited when it starts, again 1 second
+  later, and whenever the record changes. It answers every query for
+  `_funlink._udp.local` by multicast after a random delay of 20 to 120
+  milliseconds, with the PTR record as the answer and the SRV, TXT and A
+  records as additional records. On a clean exit it sends the same records
+  with a TTL of 0.
+- A hub sends a query for the PTR records of `_funlink._udp.local` to
+  `224.0.0.251:5353` when it starts, 1 second later and then every 5 seconds.
+  It MUST NOT list known answers, so that every peer answers each query.
+- A hub reads every response that carries a PTR record of
+  `_funlink._udp.local` with the instance's SRV and TXT records in the same
+  packet, and MAY query SRV and TXT on their own when a response lacks them.
+  A record with a TTL of 0 counts as a bye.
+
+IPv4 is required. Peers and hubs MAY also use `[ff02::fb]:5353`.
+
+### Beacon
+
+Every beacon datagram is one UTF-8 JSON object of at most 1200 bytes with the
+fields `funlink`, which is `1`, and `type`. Receivers MUST ignore datagrams
+that are larger, are not such an object, have another `funlink` value, or
+have an unknown `type`, without answering them.
+
+The beacon uses UDP port 37420, the multicast group `239.255.37.20` and the
+limited broadcast address `255.255.255.255`. If the environment variable
+`FUNLINK_LAN_PORT` is set, hubs and peers use that port instead; this is
+meant for tests.
+
+| `type` | Sender | Other fields |
+| --- | --- | --- |
+| `announce` | Peer | The record: `id`, `session`, `name`, `version`, `services`, `ext`. |
+| `bye` | Peer | `id`, `session`. |
+| `query` | Hub | None. |
+| `status` | Hub | `id` and `session` of the peer, then `hub`, `supported` and `state` as in the [response](#response) to an announce. |
+
+```json
+{"funlink":1,"type":"announce","id":"sr6-a41c","session":"f3a91c0e5b7d","name":"SR6","services":[{"protocol":"tcode-udp","endpoint":"udp://0.0.0.0:8000"}]}
+```
+
+A peer:
+
+- binds port 37420 with address reuse (`SO_REUSEADDR`, and `SO_REUSEPORT`
+  where it exists), so that several peers and hubs share it, and joins the
+  multicast group on each IPv4 interface; a peer that cannot set address reuse,
+  such as one written in a game engine without that option, MUST NOT bind
+  the port, so that it never keeps a hub on the same machine from listening;
+  it then answers no queries, and hubs find it by its next announce;
+- sends its datagrams from a second socket on a random port, so that answers
+  reach it and not another program on port 37420;
+- sends `announce` when it starts and then every 5 seconds, each time to the
+  multicast group and to the broadcast address;
+- answers a `query` with an `announce` sent only to the query's source address
+  and port, after a random delay of 20 to 120 milliseconds, and at most once
+  per second for each source address;
+- MAY send `bye` to the group and the broadcast address on a clean exit.
+
+A hub:
+
+- binds and joins like a peer, and sends from a second socket on a random port;
+- sends `query` to the group and the broadcast address when it starts, 1
+  second later and whenever the user asks to search again;
+- MAY send `query` to addresses that the user entered, which reaches peers
+  on other subnets. It repeats these queries every 5 seconds, because the
+  announces of such peers do not cross the router;
+- treats an `announce` that answers its query like any other;
+- answers each `announce` with a `status` sent only to its source address and
+  port, at most once per second for each peer. Peers MAY ignore it.
+
+### Hub rules for the local network
+
+On top of the [hub rules](#hub-rules), a hub:
+
+- MUST ignore packets whose source address is not a loopback address, a
+  private IPv4 address (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), a
+  link-local address (`169.254.0.0/16`, `fe80::/10`) or a unique local IPv6
+  address (`fc00::/7`).
+- MUST validate the record as an announce, except that endpoint hosts are
+  replaced as described in [Endpoints](#endpoints) and not checked.
+- MUST key entries by source address and `id`. The same key heard over DNS-SD
+  and the beacon is one entry; its record is the latest one heard, but
+  `ext` from the beacon stays until the beacon record changes or expires.
+- MUST ignore a local network record with the `id` and `session` of a peer
+  that announces over loopback HTTP, and drops such an entry when the loopback
+  announce arrives later.
+- MUST treat a record with the `id` and `session` of an existing entry but
+  from another source address, such as from a peer with Wi-Fi and Ethernet,
+  as a sign of life of that entry only. It neither creates a second entry nor
+  changes the record or address of the first.
+- MUST forget an entry 15 seconds after it last heard the record by either
+  transport, or at once on `bye` or a DNS-SD TTL of 0.
+- MUST NOT keep more than 64 entries from the local network, nor more than 8
+  from one source address, and ignores records for one key and transport
+  that arrive less than 200 milliseconds apart. A peer announces over both
+  transports at once, so the gap does not apply across them.
+- MUST NOT act on `ext` data of a local network record that names files,
+  programs or processes, because it describes another machine.
+- MUST show the source address in the prompt and MUST store "always connect"
+  and "never ask" decisions per address and `id`, never per `id` alone.
+
 ## Compatibility rules
 
 - Receivers MUST ignore unknown fields, unknown `state` values, unknown
@@ -180,7 +355,7 @@ prompt and MUST store "always connect" decisions per origin and `id`, never per
 
 | `protocol` | Endpoint schemes | Description |
 | --- | --- | --- |
-| `ofs-ws` | `ws`, `wss` | OpenFunscripter WebSocket API. Feature `fapland-native`: the earlier name of `ofs-ws-fapland`, which FapLand keeps announcing for older hubs. |
+| `ofs-ws` | `ws`, `wss` | OpenFunscripter WebSocket API. |
 | `ofs-ws-extended` | `ws`, `wss` | OpenFunscripter WebSocket API with device state and range edits. See [ofs-ws-extended](OFS-WS-EXTENDED.md). Announced beside an `ofs-ws` service with the same endpoint. |
 | `ofs-ws-fapland` | `ws`, `wss` | Alias of `ofs-ws-extended` that FapLand announces. Hubs that support one of the two MUST support both. |
 | `buttplug-ws` | `ws`, `wss` | Buttplug protocol server, such as Intiface. |
@@ -306,4 +481,6 @@ These are intentionally left out of v1:
 - Coordination between several hubs, so that a service used by one hub is not
   offered by another.
 - A peer request such as "connect me now" for a button in the peer's UI.
-- Discovery on the local network through DNS-SD with the same fields.
+- Pairing with keys, so that a hub can trust a peer on the local network
+  across addresses and connect to it without asking.
+- A hub that announces itself on the local network.

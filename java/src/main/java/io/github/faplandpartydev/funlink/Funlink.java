@@ -50,6 +50,22 @@ public final class Funlink {
     }
 
     /**
+     * Configures an announcement before starting it, for options such as announcing on the local network.
+     *
+     * <pre>{@code
+     * try (var peer = Funlink.announcer(announcement).lan(true).start()) {
+     *     // ...
+     * }
+     * }</pre>
+     *
+     * @param announcement what to announce
+     * @return a builder; {@link Announcer.Builder#start()} starts announcing
+     */
+    public static Announcer.Builder announcer(Announcement announcement) {
+        return new Announcer.Builder(announcement);
+    }
+
+    /**
      * Starts a hub on the first free Funlink port.
      *
      * <pre>{@code

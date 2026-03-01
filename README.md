@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" width="64" height="64" alt="">
+
 # Funlink
 
 Funlink lets an application tell other applications on the same machine that it
@@ -22,10 +24,12 @@ implement both roles:
 
 | Language | Install | Directory |
 | --- | --- | --- |
-| TypeScript / JavaScript (Node.js 20+, Electron) | `npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz` | [typescript](typescript) |
-| Rust | `cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.1` | [rust](rust) |
-| C# / .NET 8+ | `Funlink.0.1.1.nupkg` from the release, as a local package source | [csharp](csharp) |
-| Java 17+ | `funlink-0.1.1.jar` and its pom from the release | [java](java) |
+| TypeScript / JavaScript (Node.js 20+, Electron) | `npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz` | [typescript](typescript) |
+| Rust | `cargo add funlink --git https://github.com/FapLandPartyDev/funlink --tag v0.1.0` | [rust](rust) |
+| C# / .NET 8+ | `Funlink.0.1.0.nupkg` from the release, as a local package source | [csharp](csharp) |
+| Java 17+ | `funlink-0.1.0.jar` and its pom from the release | [java](java) |
+| C99 / Arduino (ESP32, ESP8266, Pico W), peer on the local network only | the `c` folder as an Arduino library | [c](c) |
+| Godot 4.2+ (GDScript), peer only | `funlink-godot-0.1.0.zip` from the release, unpacked into the project | [godot](godot) |
 
 The libraries are not published to npm, crates.io, NuGet or Maven Central.
 Every [release](https://github.com/FapLandPartyDev/funlink/releases) carries
@@ -72,6 +76,16 @@ const funlink = announce({
 ```
 
 Each language directory has a README with the same two examples.
+
+## Local network
+
+Peers on other machines, such as a Wi-Fi TCode device or a player on a
+Steam Deck, announce the same record over DNS-SD (`_funlink._udp.local`) and a
+UDP beacon on port 37420. Peers and hubs opt in with a `lan` option; see the
+[guide](https://faplandpartydev.github.io/funlink/lan.html). Microcontrollers
+use the C library: no heap, fixed buffers, fuzzed parsers. It is licensed under
+the LGPL with a static linking exception, so it can be built into closed
+firmware.
 
 ## Protocols
 

@@ -4,7 +4,7 @@
 // FunSync drives devices through Buttplug (Intiface) and TCode over WebSocket,
 // so it runs a hub for those two protocols and asks the user before it connects.
 //
-//   npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.1/funlink-0.1.1.tgz
+//   npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz
 
 import { app, BrowserWindow, ipcMain } from "electron";
 import { startHub, type Peer } from "funlink";

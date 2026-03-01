@@ -340,11 +340,11 @@ fn an_extended_player_says_hello_reports_devices_and_gets_range_edits() {
     let mut client = Client::connect(&server);
     client.command(
         "device_hello",
-        json!({ "protocol": 3, "application": "RustyFunPlayer", "version": "0.2.0" }),
+        json!({ "protocol": 3, "application": "RustyFunPlayer", "version": "0.1.0" }),
     );
     client.command(
         "rfp_hello",
-        json!({ "protocol": 1, "application": "RustyFunPlayer", "version": "0.2.0" }),
+        json!({ "protocol": 1, "application": "RustyFunPlayer", "version": "0.1.0" }),
     );
     assert_eq!(
         client.event(),
@@ -359,7 +359,7 @@ fn an_extended_player_says_hello_reports_devices_and_gets_range_edits() {
     });
     assert!(player.extended);
     assert_eq!(player.application.as_deref(), Some("RustyFunPlayer"));
-    assert_eq!(player.version.as_deref(), Some("0.2.0"));
+    assert_eq!(player.version.as_deref(), Some("0.1.0"));
 
     client.command("device_state", device_state());
     let (player, state) = event(&events, |event| match event {
