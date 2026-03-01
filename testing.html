@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-216aa350.js";
+            window.path_to_searchindex_js = "searchindex-70a15ca2.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-4dfcd43b.js"></script>
@@ -204,6 +204,13 @@
 </tbody>
 </table>
 </div>
+<h2 id="on-the-local-network"><a class="header" href="#on-the-local-network">On the local network</a></h2>
+<ol>
+<li>In RustyFunPlayer, turn on <strong>Settings → Funlink → Find apps and devices on the local network</strong>.</li>
+<li>Let the firewall of the computer running RustyFunPlayer accept UDP ports 37420 and 5353. On NixOS, set <code>programs.rustyfunplayer.funlinkLan.openFirewall = true</code>.</li>
+<li>Start your app or device on another machine of the same network. The card names its address.</li>
+</ol>
+<p>No card? <strong>Settings → Doctor</strong> shows whether RustyFunPlayer listens on the local network and how many apps and devices it hears. Wi-Fi access points with client isolation and guest networks drop multicast; enter the device’s address under <strong>Also ask these addresses</strong> instead. <code>avahi-browse -rt _funlink._udp</code> lists peers that announce over DNS-SD.</p>
 <h2 id="without-any-hub"><a class="header" href="#without-any-hub">Without any hub</a></h2>
 <p>Run a hub of your own in a test and check that it finds your app. Set <code>FUNLINK_PORT</code> so tests do not meet a real hub on 37420–37429:</p>
 <pre><code class="language-sh">FUNLINK_PORT=37491 npm test

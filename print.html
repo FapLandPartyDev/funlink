@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-216aa350.js";
+            window.path_to_searchindex_js = "searchindex-70a15ca2.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-4dfcd43b.js"></script>
@@ -194,7 +194,7 @@
 
 </div>
 
-<p>Users of apps like FapLand, games with EDI mods or script editors normally have to type ports and URLs into their device player. With Funlink, your app tells every interested app on the machine <em>“I am running and offer this service”</em>. A <strong>hub</strong>, such as <a href="https://faplandpartydev.github.io/RustyFunPlayer/">RustyFunPlayer</a>, shows a card: <strong>FapLand is running. Connect?</strong> One click, and it connects using the protocol you already speak.</p>
+<p>Users of apps like FapLand, games with EDI mods or script editors normally have to type ports and URLs into their device player. With Funlink, your app tells every interested app on the machine, and optionally on the <a href="#local-network">local network</a>, <em>“I am running and offer this service”</em>. A <strong>hub</strong>, such as <a href="https://faplandpartydev.github.io/RustyFunPlayer/">RustyFunPlayer</a>, shows a card: <strong>FapLand is running. Connect?</strong> One click, and it connects using the protocol you already speak.</p>
 <div class="flow">Your app (peer)                          Device player (hub)
   announce every 5 s  ── HTTP POST ──▶  127.0.0.1:37420–37429
   "ofs-ws at ws://127.0.0.1:8080/ofs"      shows "Connect?" card
@@ -225,7 +225,7 @@
 </div>
 
 <h2 id="libraries"><a class="header" href="#libraries">Libraries</a></h2>
-<p>Four small libraries implement both roles, validate everything and handle timers, rate limits, expiry and goodbyes. All speak the same wire format and are tested against each other. The C library and the Godot add-on are peers only.</p>
+<p>Four libraries implement both roles, validate everything and handle timers, rate limits, expiry and goodbyes. All speak the same wire format and are tested against each other. The C library and the Godot add-on are peers only.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -246,6 +246,7 @@
 <ul>
 <li><strong>RustyFunPlayer</strong> is a hub. It offers OFS, FapLand, EDI games, mpv, VLC, MPC, Intiface and TCode serial devices.</li>
 <li><strong>FapLand</strong> announces its OFS bridge with <a href="#ofs-ws-extended-v1">ofs-ws-extended</a>.</li>
+<li><strong>Wi-Fi TCode devices</strong> can announce themselves with the <a href="#announce-a-wi-fi-device">C library</a>, and <strong>Godot games</strong> with the <a href="#godot-game">Godot add-on</a>.</li>
 </ul>
 <p>The libraries are free software under LGPL-3.0-or-later and can be used by applications under any license. Status: v1 draft; the name and port range are provisional.</p>
 <div style="break-before: page; page-break-before: always;"></div>
@@ -324,7 +325,7 @@ funlink = { git = "https://github.com/FapLandPartyDev/funlink", tag = "v0.1.0" }
 <h1 id="announce-your-app"><a class="header" href="#announce-your-app">Announce your app</a></h1>
 <p>Your app is a <strong>peer</strong> when it offers a service other apps can connect to. Announcing takes one call; the library repeats it every 5 seconds and says goodbye when you stop it.</p>
 <h2 id="1-install"><a class="header" href="#1-install">1. Install</a></h2>
-<p>Install the library from the <a href="https://github.com/FapLandPartyDev/funlink/releases">GitHub release</a> or from git; <a href="#install">Install</a> has the steps for C# and Java.</p>
+<p>Install the library from the <a href="https://github.com/FapLandPartyDev/funlink/releases">GitHub release</a> or from git; <a href="#install">Install</a> has the steps for C#, Java and Godot. For a microcontroller, see <a href="#announce-a-wi-fi-device">Announce a Wi-Fi device</a>.</p>
 <div class="tabs" data-group="lang">
 <div class="tab" data-tab="ts" data-label="TypeScript">
 <pre><code class="language-sh">npm install https://github.com/FapLandPartyDev/funlink/releases/download/v0.1.0/funlink-0.1.0.tgz
@@ -902,6 +903,13 @@ try (var hub = Funlink.hub(options, event -&gt; { /* peer().address() is present
 </tbody>
 </table>
 </div>
+<h2 id="on-the-local-network"><a class="header" href="#on-the-local-network">On the local network</a></h2>
+<ol>
+<li>In RustyFunPlayer, turn on <strong>Settings → Funlink → Find apps and devices on the local network</strong>.</li>
+<li>Let the firewall of the computer running RustyFunPlayer accept UDP ports 37420 and 5353. On NixOS, set <code>programs.rustyfunplayer.funlinkLan.openFirewall = true</code>.</li>
+<li>Start your app or device on another machine of the same network. The card names its address.</li>
+</ol>
+<p>No card? <strong>Settings → Doctor</strong> shows whether RustyFunPlayer listens on the local network and how many apps and devices it hears. Wi-Fi access points with client isolation and guest networks drop multicast; enter the device’s address under <strong>Also ask these addresses</strong> instead. <code>avahi-browse -rt _funlink._udp</code> lists peers that announce over DNS-SD.</p>
 <h2 id="without-any-hub"><a class="header" href="#without-any-hub">Without any hub</a></h2>
 <p>Run a hub of your own in a test and check that it finds your app. Set <code>FUNLINK_PORT</code> so tests do not meet a real hub on 37420–37429:</p>
 <pre><code class="language-sh">FUNLINK_PORT=37491 npm test
@@ -2331,7 +2339,7 @@ other users.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="library-api"><a class="header" href="#library-api">Library API</a></h1>
-<p>The four libraries share one design: <strong><code>announce</code></strong> for peers, <strong>start a hub</strong> for hubs, typed <strong>protocols</strong>, and an <strong>error</strong> with a spec error code. The table maps the names; details follow per language. Doc comments in each package carry the full API.</p>
+<p>The four full libraries share one design: <strong><code>announce</code></strong> for peers, <strong>start a hub</strong> for hubs, typed <strong>protocols</strong>, and an <strong>error</strong> with a spec error code. The table maps the names; details follow per language. Doc comments in each package carry the full API.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -2355,6 +2363,7 @@ other users.</li>
 </tbody>
 </table>
 </div>
+<p>The <a href="#c-and-arduino">C library</a> and the <a href="#godot">Godot add-on</a> are peers only; they have sections of their own below.</p>
 <h2 id="typescript"><a class="header" href="#typescript">TypeScript</a></h2>
 <pre><code class="language-ts">announce(announcement: Announcement, options?: { onHubs?(hubs: HubStatus[]): void; lan?: boolean }): Announcer
 // Announcer: session, hubs, update(a), close(); AsyncDisposable
@@ -2427,8 +2436,38 @@ Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBro
 // sealed interface HubEvent: Found(peer), Updated(peer), Lost(peer, reason)
 </code></pre>
 <p>Java 17+, JPMS module <code>io.github.faplandpartydev.funlink</code>. Callbacks run on background threads, one at a time; exceptions go to the thread’s uncaught exception handler.</p>
+<h2 id="c-and-arduino"><a class="header" href="#c-and-arduino">C and Arduino</a></h2>
+<p>A peer for the local network only, without <code>malloc</code>, for ESP32, ESP8266, Pico W and POSIX systems. See its <a href="https://github.com/FapLandPartyDev/funlink/tree/main/c">README</a> for the platform callbacks.</p>
+<pre><code class="language-cpp">// Arduino
+Funlink funlink;
+funlink.addService(protocol, port[, path, features, scheme]);
+funlink.setExt(json);
+funlink.begin(id, name[, version, transports]) -&gt; bool   // FUNLINK_TRANSPORT_ALL, _BEACON or _MDNS
+funlink.loop();  funlink.end();
+funlink.connectedHub() -&gt; const char*;  funlink.hub() -&gt; const funlink_hub*
+funlink.session();  funlink.lastError() -&gt; funlink_err
+</code></pre>
+<pre><code class="language-c">/* C */
+funlink_peer_init(&amp;peer, &amp;platform);
+funlink_peer_configure(&amp;peer, &amp;record, now_ms) -&gt; funlink_err
+funlink_peer_start(&amp;peer, now_ms) -&gt; funlink_err
+funlink_peer_on_datagram(&amp;peer, socket, from_ip, from_port, data, length, now_ms);
+funlink_peer_poll(&amp;peer, now_ms);
+funlink_peer_stop(&amp;peer, now_ms);
+funlink_peer_session(&amp;peer) -&gt; const char*
+funlink_strerror(err) -&gt; const char*
+</code></pre>
+<h2 id="godot"><a class="header" href="#godot">Godot</a></h2>
+<p>A GDScript node for Godot 4.2 or later that announces over loopback HTTP and, with <code>lan</code>, over the beacon. See <a href="#godot-game">Godot game</a>.</p>
+<pre><code class="language-gdscript">FunlinkPeer.new()
+# Properties: app_id, app_name, app_version, services (Array of {protocol, endpoint, features?}),
+#   icon (Texture2D), ext (Dictionary), lan, lan_hosts, autostart
+# Methods: start() -&gt; Error, update() -&gt; Error, stop(), is_running()
+# Signal: hubs_changed(hubs: Array)  # each {hub, supported, state, address}
+# Read-only: session, hubs, last_error
+</code></pre>
 <h2 id="ofs-server"><a class="header" href="#ofs-server">OFS server</a></h2>
-<p>All four: options <code>id</code>, <code>name</code>, <code>version</code>, port derived from <code>id</code> (<code>ofsPort</code> / <code>default_port</code> / <code>DefaultPortFor</code> / <code>defaultPort</code>; advanced override <code>manualPort</code>), <code>path</code> (<code>/ofs</code>), <code>announce</code> (on), <code>extended</code> (on); events connected, hello, devices, command, disconnected; <code>players</code>, <code>endpoint</code>, <code>port</code>, <code>hubs</code>. Bad numbers (NaN, infinity) and empty script names are rejected (TypeScript/Rust/Java: <code>invalid_argument</code> error; C#: <code>ArgumentException</code>). See <a href="#send-scripts-to-a-device-player">Send scripts to a device player</a>.</p>
+<p>All four full libraries: options <code>id</code>, <code>name</code>, <code>version</code>, port derived from <code>id</code> (<code>ofsPort</code> / <code>default_port</code> / <code>DefaultPortFor</code> / <code>defaultPort</code>; advanced override <code>manualPort</code>), <code>path</code> (<code>/ofs</code>), <code>announce</code> (on), <code>extended</code> (on); events connected, hello, devices, command, disconnected; <code>players</code>, <code>endpoint</code>, <code>port</code>, <code>hubs</code>. Bad numbers (NaN, infinity) and empty script names are rejected (TypeScript/Rust/Java: <code>invalid_argument</code> error; C#: <code>ArgumentException</code>). See <a href="#send-scripts-to-a-device-player">Send scripts to a device player</a>.</p>
 <h2 id="ports"><a class="header" href="#ports">Ports</a></h2>
 <p>All libraries use 37420–37429, or only <code>FUNLINK_PORT</code> when it is set (Java also <code>-Dfunlink.port=</code>). Rust builders also take <code>.port(p)</code>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
@@ -2455,7 +2494,7 @@ Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBro
 <p>Connection refused on a port just means no hub listens there; ignore it.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="contributing"><a class="header" href="#contributing">Contributing</a></h1>
-<p>The <a href="https://github.com/FapLandPartyDev/funlink">repository</a> holds the specification and the four libraries. Changes to the wire format go into <a href="#funlink-v1">SPEC.md</a> first, then into every library, which must stay compatible with each other.</p>
+<p>The <a href="https://github.com/FapLandPartyDev/funlink">repository</a> holds the specification, the four libraries, the C library for microcontrollers and the Godot add-on. Changes to the wire format go into <a href="#funlink-v1">SPEC.md</a> first, then into every library, which must stay compatible with each other.</p>
 <h2 id="run-the-tests"><a class="header" href="#run-the-tests">Run the tests</a></h2>
 <div class="table-wrapper">
 <table>
@@ -2467,6 +2506,8 @@ Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBro
 <tr><td>Rust</td><td><code>cd rust &amp;&amp; cargo test</code></td></tr>
 <tr><td>C#</td><td><code>cd csharp &amp;&amp; dotnet test</code></td></tr>
 <tr><td>Java</td><td><code>cd java &amp;&amp; mvn verify</code></td></tr>
+<tr><td>C</td><td><code>make -C c test sanitize lint</code></td></tr>
+<tr><td>Godot</td><td><code>godot --headless --path godot --script res://test/test_record.gd</code>, then <code>bash godot/test/interop/run.sh</code> (needs <code>typescript</code> built)</td></tr>
 </tbody>
 </table>
 </div>
@@ -2479,7 +2520,7 @@ Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBro
 </code></pre>
 <p>The specification pages include <code>SPEC.md</code> and <code>OFS-WS-EXTENDED.md</code> from the repository root, so edit those files directly.</p>
 <h2 id="license-2"><a class="header" href="#license-2">License</a></h2>
-<p>The libraries are LGPL-3.0-or-later: applications under any license may use them; changes to the libraries themselves stay under the LGPL.</p>
+<p>The libraries are LGPL-3.0-or-later: applications under any license may use them; changes to the libraries themselves stay under the LGPL. The C library and the Godot add-on add a linking exception, so firmware and games may include them without providing the means to relink.</p>
 
                     </main>
 

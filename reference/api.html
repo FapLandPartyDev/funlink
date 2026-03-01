@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-216aa350.js";
+            window.path_to_searchindex_js = "../searchindex-70a15ca2.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-4dfcd43b.js"></script>
@@ -182,7 +182,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="library-api"><a class="header" href="#library-api">Library API</a></h1>
-<p>The four libraries share one design: <strong><code>announce</code></strong> for peers, <strong>start a hub</strong> for hubs, typed <strong>protocols</strong>, and an <strong>error</strong> with a spec error code. The table maps the names; details follow per language. Doc comments in each package carry the full API.</p>
+<p>The four full libraries share one design: <strong><code>announce</code></strong> for peers, <strong>start a hub</strong> for hubs, typed <strong>protocols</strong>, and an <strong>error</strong> with a spec error code. The table maps the names; details follow per language. Doc comments in each package carry the full API.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -206,6 +206,7 @@
 </tbody>
 </table>
 </div>
+<p>The <a href="#c-and-arduino">C library</a> and the <a href="#godot">Godot add-on</a> are peers only; they have sections of their own below.</p>
 <h2 id="typescript"><a class="header" href="#typescript">TypeScript</a></h2>
 <pre><code class="language-ts">announce(announcement: Announcement, options?: { onHubs?(hubs: HubStatus[]): void; lan?: boolean }): Announcer
 // Announcer: session, hubs, update(a), close(); AsyncDisposable
@@ -278,8 +279,38 @@ Funlink.hub(HubOptions.of(name, protocols...).withVersion(..).withId(..).withBro
 // sealed interface HubEvent: Found(peer), Updated(peer), Lost(peer, reason)
 </code></pre>
 <p>Java 17+, JPMS module <code>io.github.faplandpartydev.funlink</code>. Callbacks run on background threads, one at a time; exceptions go to the thread’s uncaught exception handler.</p>
+<h2 id="c-and-arduino"><a class="header" href="#c-and-arduino">C and Arduino</a></h2>
+<p>A peer for the local network only, without <code>malloc</code>, for ESP32, ESP8266, Pico W and POSIX systems. See its <a href="https://github.com/FapLandPartyDev/funlink/tree/main/c">README</a> for the platform callbacks.</p>
+<pre><code class="language-cpp">// Arduino
+Funlink funlink;
+funlink.addService(protocol, port[, path, features, scheme]);
+funlink.setExt(json);
+funlink.begin(id, name[, version, transports]) -&gt; bool   // FUNLINK_TRANSPORT_ALL, _BEACON or _MDNS
+funlink.loop();  funlink.end();
+funlink.connectedHub() -&gt; const char*;  funlink.hub() -&gt; const funlink_hub*
+funlink.session();  funlink.lastError() -&gt; funlink_err
+</code></pre>
+<pre><code class="language-c">/* C */
+funlink_peer_init(&amp;peer, &amp;platform);
+funlink_peer_configure(&amp;peer, &amp;record, now_ms) -&gt; funlink_err
+funlink_peer_start(&amp;peer, now_ms) -&gt; funlink_err
+funlink_peer_on_datagram(&amp;peer, socket, from_ip, from_port, data, length, now_ms);
+funlink_peer_poll(&amp;peer, now_ms);
+funlink_peer_stop(&amp;peer, now_ms);
+funlink_peer_session(&amp;peer) -&gt; const char*
+funlink_strerror(err) -&gt; const char*
+</code></pre>
+<h2 id="godot"><a class="header" href="#godot">Godot</a></h2>
+<p>A GDScript node for Godot 4.2 or later that announces over loopback HTTP and, with <code>lan</code>, over the beacon. See <a href="../guides/godot.html">Godot game</a>.</p>
+<pre><code class="language-gdscript">FunlinkPeer.new()
+# Properties: app_id, app_name, app_version, services (Array of {protocol, endpoint, features?}),
+#   icon (Texture2D), ext (Dictionary), lan, lan_hosts, autostart
+# Methods: start() -&gt; Error, update() -&gt; Error, stop(), is_running()
+# Signal: hubs_changed(hubs: Array)  # each {hub, supported, state, address}
+# Read-only: session, hubs, last_error
+</code></pre>
 <h2 id="ofs-server"><a class="header" href="#ofs-server">OFS server</a></h2>
-<p>All four: options <code>id</code>, <code>name</code>, <code>version</code>, port derived from <code>id</code> (<code>ofsPort</code> / <code>default_port</code> / <code>DefaultPortFor</code> / <code>defaultPort</code>; advanced override <code>manualPort</code>), <code>path</code> (<code>/ofs</code>), <code>announce</code> (on), <code>extended</code> (on); events connected, hello, devices, command, disconnected; <code>players</code>, <code>endpoint</code>, <code>port</code>, <code>hubs</code>. Bad numbers (NaN, infinity) and empty script names are rejected (TypeScript/Rust/Java: <code>invalid_argument</code> error; C#: <code>ArgumentException</code>). See <a href="../guides/device-player.html">Send scripts to a device player</a>.</p>
+<p>All four full libraries: options <code>id</code>, <code>name</code>, <code>version</code>, port derived from <code>id</code> (<code>ofsPort</code> / <code>default_port</code> / <code>DefaultPortFor</code> / <code>defaultPort</code>; advanced override <code>manualPort</code>), <code>path</code> (<code>/ofs</code>), <code>announce</code> (on), <code>extended</code> (on); events connected, hello, devices, command, disconnected; <code>players</code>, <code>endpoint</code>, <code>port</code>, <code>hubs</code>. Bad numbers (NaN, infinity) and empty script names are rejected (TypeScript/Rust/Java: <code>invalid_argument</code> error; C#: <code>ArgumentException</code>). See <a href="../guides/device-player.html">Send scripts to a device player</a>.</p>
 <h2 id="ports"><a class="header" href="#ports">Ports</a></h2>
 <p>All libraries use 37420–37429, or only <code>FUNLINK_PORT</code> when it is set (Java also <code>-Dfunlink.port=</code>). Rust builders also take <code>.port(p)</code>.</p>
 
